@@ -125,10 +125,9 @@ function productCard(p, index) {
             <button type="button" class="card-media" data-view="${id}" aria-label="View ${esc(p.name)}">
                 <img src="${esc(p.image)}" alt="${esc(p.name)} - ${esc(label(p.category))}" loading="${index < 4 ? 'eager' : 'lazy'}">
             </button>
-            <p class="eyebrow">${esc(label(p.category))}</p>
             <h3><button type="button" data-view="${id}">${esc(p.name)}</button></h3>
             <p class="price">${rupees(p.price)}</p>
-            <button type="button" class="btn btn-outline" data-add="${id}">Add to bag</button>
+            <button type="button" class="link" data-add="${id}">Add to bag</button>
         </article>`;
 }
 
@@ -188,19 +187,12 @@ function renderHome() {
     if (!latest) return;
     latest.innerHTML = products.slice(0, 4).map(productCard).join('');
 
-    const hero = products.find((p) => p.category === 'Necklace with Earrings') || products[0];
-    if (hero) {
-        const img = $('#hero-image');
-        img.src = hero.image;
-        img.alt = hero.name;
-    }
-
     $('#category-grid').innerHTML = Object.keys(CATEGORY_LABELS)
         .map((category) => ({ category, items: products.filter((p) => p.category === category) }))
         .filter(({ items }) => items.length)
         .map(({ category, items }) => `
             <a class="tile" href="/new-arrivals?category=${encodeURIComponent(category)}">
-                <img src="${esc(items[0].image)}" alt="" loading="lazy">
+                <div class="tile-media"><div><img src="${esc(items[0].image)}" alt="" loading="lazy"></div></div>
                 <h3>${esc(label(category))}</h3>
                 <p>${items.length} ${items.length === 1 ? 'piece' : 'pieces'}</p>
             </a>`).join('');
@@ -224,6 +216,16 @@ async function loadProducts() {
     renderChips();
     renderShop();
     renderHome();
+}
+
+/* ---------- Reviews ---------- */
+
+let quote = 0;
+function showQuote(step) {
+    const quotes = document.querySelectorAll('.quotes figure');
+    quote = (quote + step + quotes.length) % quotes.length;
+    quotes.forEach((el, i) => el.classList.toggle('active', i === quote));
+    $('#quote-count').textContent = `${quote + 1} / ${quotes.length}`;
 }
 
 /* ---------- Shell ---------- */
@@ -265,6 +267,7 @@ document.addEventListener('click', (e) => {
     const { dataset } = el;
 
     if (dataset.close !== undefined) el.closest('dialog').close();
+    else if (dataset.quote) showQuote(Number(dataset.quote));
     else if (dataset.view) openProduct(dataset.view);
     else if (dataset.add) {
         const view = el.closest('#product-view');
@@ -283,14 +286,20 @@ document.addEventListener('click', (e) => {
     else if (el.id === 'menu-button') {
         const open = $('#nav-menu').classList.toggle('open');
         el.setAttribute('aria-expanded', String(open));
+        $('.site-header').classList.toggle('menu-open', open);
     } else if (el.closest('#nav-menu')) {
         $('#nav-menu').classList.remove('open');
         $('#menu-button').setAttribute('aria-expanded', 'false');
+        $('.site-header').classList.remove('menu-open');
     }
 });
 
 mountOverlays();
 saveCart();
+
+const onScroll = () => $('.site-header')?.classList.toggle('scrolled', scrollY > 40);
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
 
 const params = new URLSearchParams(location.search);
 activeCategory = params.get('category') || 'all';

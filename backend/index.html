@@ -2,899 +2,133 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>GK FASHION JEWELLERY — Admin</title>
-  
-  <!-- PWA Meta Tags -->
-  <link rel="manifest" href="/backend/admin.manifest.json">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="GK Admin">
-  <link rel="apple-touch-icon" href="/logo.png">
-  <meta name="theme-color" content="#0E0D0C">
-
-  <link rel="icon" type="image/png" sizes="32x32" href="/logo.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/logo.png">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap"
-    rel="stylesheet">
-  <style>
-    :root {
-      --gold: #C8A97E;
-      --gold-light: #E2C99A;
-      --bg: #0E0D0C;
-      --surface: #161412;
-      --surface2: #1F1C19;
-      --border: rgba(200, 169, 126, 0.2);
-      --text: #EDE8E1;
-      --muted: #7A7269;
-      --danger: #ff4d4d;
-      --success: #4CAF50;
-    }
-
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'Jost', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
-
-    /* Noise & Glow background effect */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.6;
-    }
-
-    #login-container {
-      margin: auto;
-      background: var(--surface);
-      padding: 50px 40px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      width: 90%;
-      max-width: 420px;
-      position: relative;
-      z-index: 10;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-    }
-
-    h2,
-    h1,
-    h3 {
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 400;
-      letter-spacing: 1px;
-    }
-
-    #login-container h2 {
-      text-align: center;
-      font-size: 2.2rem;
-      margin-bottom: 40px;
-      color: var(--gold-light);
-    }
-
-    #admin-dashboard {
-      display: none;
-      width: 100%;
-      max-width: 1300px;
-      margin: 0 auto;
-      padding: 40px 20px;
-      position: relative;
-      z-index: 10;
-    }
-
-    .input-group {
-      margin-bottom: 25px;
-      width: 100%;
-    }
-
-    label {
-      display: block;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      color: var(--gold);
-      margin-bottom: 10px;
-      font-weight: 500;
-    }
-
-    input,
-    select,
-    textarea {
-      width: 100%;
-      padding: 14px 16px;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      color: #fff;
-      font-family: 'Jost', sans-serif;
-      font-size: 15px;
-      outline: none;
-      transition: all 0.3s ease;
-      min-height: 48px; /* For touch targets */
-    }
-
-    select option {
-      background: var(--surface2);
-      color: #fff;
-    }
-
-    input:focus,
-    select:focus,
-    textarea:focus {
-      border-color: var(--gold);
-      background: rgba(200, 169, 126, 0.05);
-      box-shadow: 0 0 0 1px var(--gold);
-    }
-
-    button {
-      width: 100%;
-      min-height: 48px; /* Better tap target */
-      padding: 12px 16px;
-      background: var(--gold);
-      border: 1px solid var(--gold);
-      color: var(--bg);
-      font-family: 'Jost', sans-serif;
-      font-weight: 600;
-      font-size: 12px;
-      letter-spacing: 2px;
-      cursor: pointer;
-      text-transform: uppercase;
-      border-radius: 4px;
-      transition: all 0.4s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    button:hover {
-      background: transparent;
-      color: var(--gold);
-    }
-
-    .btn-delete {
-      background: var(--danger);
-      border-color: var(--danger);
-      color: white;
-      padding: 8px 15px;
-      font-size: 10px;
-      margin-top: 15px;
-      width: auto;
-      min-height: 38px;
-    }
-
-    .btn-restore {
-      background: var(--success);
-      border-color: var(--success);
-      color: white;
-      padding: 8px 15px;
-      font-size: 10px;
-      margin-top: 15px;
-      width: auto;
-      min-height: 38px;
-    }
-
-    .btn-secondary {
-      background: transparent;
-      border-color: var(--muted);
-      color: var(--text);
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 50px;
-      margin-top: 40px;
-    }
-
-    .panel {
-      background: var(--surface);
-      padding: 30px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-    }
-
-    .panel h3 {
-      font-size: 1.8rem;
-      margin-bottom: 30px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 15px;
-    }
-
-    .inventory-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 20px;
-      border-radius: 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      transition: all 0.3s ease;
-      position: relative;
-    }
-
-    .inventory-item:hover {
-      transform: translateY(-5px);
-      border-color: var(--gold);
-    }
-
-    .inventory-item img {
-      width: 100%;
-      height: 180px;
-      object-fit: cover;
-      border-radius: 4px;
-      margin-bottom: 15px;
-      background: var(--surface2);
-    }
-
-    .inventory-item strong {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.3rem;
-      display: block;
-      margin-bottom: 5px;
-    }
-
-    #inventory-grid, #removed-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 25px;
-    }
-
-    .item-checkbox {
-      position: absolute;
-      top: 15px;
-      left: 15px;
-      width: 20px;
-      height: 20px;
-      cursor: pointer;
-      z-index: 5;
-      accent-color: var(--gold);
-    }
-
-    header {
-      text-align: center;
-      padding-bottom: 20px;
-    }
-
-    header h1 {
-      font-size: 3rem;
-      color: var(--text);
-    }
-
-    hr {
-      border: 0;
-      border-top: 1px solid var(--border);
-      margin: 40px 0;
-    }
-
-    /* Bulk Actions Bar */
-    #bulk-actions-bar {
-      position: fixed;
-      bottom: 30px;
-      left: 50%;
-      transform: translateX(-50%) translateY(150%);
-      background: var(--surface2);
-      border: 1px solid var(--gold);
-      padding: 15px 30px;
-      border-radius: 50px;
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      z-index: 1000;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
-    #bulk-actions-bar.active {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .bulk-count {
-      color: var(--gold);
-      font-weight: 600;
-      font-size: 14px;
-      white-space: nowrap;
-    }
-
-    .btn-clear {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 12px;
-      padding: 5px;
-      transition: color 0.3s;
-      min-height: unset;
-      width: auto;
-    }
-
-    .btn-clear:hover {
-      color: var(--text);
-    }
-
-    .btn-bulk-delete {
-      background: var(--danger);
-      color: white;
-      border-radius: 20px;
-      padding: 8px 20px;
-      width: auto;
-      min-height: unset;
-    }
-
-    /* Toast System */
-    #toast-container {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      z-index: 2000;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      width: 320px;
-    }
-
-    .toast {
-      background: var(--surface2);
-      border-left: 4px solid var(--gold);
-      padding: 16px 20px;
-      border-radius: 4px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-      color: white;
-      transform: translateX(400px);
-      transition: transform 0.4s ease;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .toast.active {
-      transform: translateX(0);
-    }
-
-    .toast.success { border-color: var(--success); }
-    .toast.error { border-color: var(--danger); }
-
-    /* Modal System */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.85);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 3000;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
-    }
-
-    .modal-overlay.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 40px;
-      border-radius: 8px;
-      max-width: 450px;
-      width: 90%;
-      transform: scale(0.9);
-      transition: transform 0.3s ease;
-    }
-
-    .modal-overlay.active .modal {
-      transform: scale(1);
-    }
-
-    .modal h3 {
-      font-size: 1.8rem;
-      color: var(--gold-light);
-      margin-bottom: 20px;
-    }
-
-    .modal p {
-      color: var(--muted);
-      margin-bottom: 30px;
-      line-height: 1.6;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 15px;
-    }
-
-    /* Mobile Adjustments */
-    @media (max-width: 900px) {
-      .dashboard-grid {
-        grid-template-columns: 1fr;
-      }
-      #login-container {
-        padding: 30px 20px;
-      }
-    }
-
-    @media (max-width: 480px) {
-      #inventory-grid, #removed-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 15px;
-      }
-      .inventory-item {
-        padding: 10px;
-      }
-      .inventory-item img {
-        height: 120px;
-      }
-      .inventory-item strong {
-        font-size: 1rem;
-      }
-      header h1 {
-        font-size: 2rem;
-      }
-      #bulk-actions-bar {
-        width: 90%;
-        border-radius: 12px;
-        flex-wrap: wrap;
-        justify-content: center;
-        padding: 15px;
-        bottom: 20px;
-      }
-      #toast-container {
-        width: calc(100% - 40px);
-        left: 20px;
-        right: 20px;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>GK Fashion Jewellery — Admin</title>
+    <link rel="manifest" href="/backend/admin.manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="GK Admin">
+    <link rel="apple-touch-icon" href="/logo.png">
+    <link rel="icon" type="image/png" href="/logo.png">
+    <meta name="theme-color" content="#151112">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/backend/admin.css">
 </head>
 
 <body>
+    <main id="login">
+        <div class="login-art" role="presentation"></div>
+        <div class="login-panel">
+            <form id="login-form">
+                <img src="/logo.png" alt="">
+                <h1>Welcome back</h1>
+                <p class="label">Store management</p>
+                <label class="field"><span class="label">Email</span>
+                    <input type="email" id="login-email" autocomplete="username" required></label>
+                <label class="field"><span class="label">Password</span>
+                    <input type="password" id="login-password" autocomplete="current-password" required></label>
+                <button type="submit" class="btn">Sign in</button>
+                <p class="form-error" id="login-error" role="alert"></p>
+            </form>
+        </div>
+    </main>
 
-  <!-- Login Form -->
-  <div id="login-container">
-    <div style="text-align: center; margin-bottom: 20px;">
-        <img src="/logo.png" alt="GK" style="width: 80px; height: auto;">
+    <div id="app" hidden>
+        <aside class="sidebar">
+            <div class="brand">
+                <img src="/logo.png" alt="">
+                <strong>GK Fashion</strong>
+            </div>
+            <nav class="nav">
+                <button type="button" data-view="live" aria-current="page">Products <span id="nav-live">0</span></button>
+                <button type="button" data-view="archived">Archived <span id="nav-archived">0</span></button>
+            </nav>
+            <div class="side-links">
+                <a href="/" target="_blank" rel="noopener">View store</a>
+                <button type="button" id="logout">Sign out</button>
+            </div>
+        </aside>
+
+        <main class="main">
+            <div class="main-head">
+                <h1 id="view-title">Products</h1>
+                <button type="button" class="btn" id="add">Add piece</button>
+            </div>
+
+            <div class="stats">
+                <div class="stat"><span class="label">On sale</span><strong id="stat-live">–</strong></div>
+                <div class="stat"><span class="label">Catalogue value</span><strong id="stat-value">–</strong></div>
+                <div class="stat"><span class="label">Categories</span><strong id="stat-categories">–</strong></div>
+                <div class="stat"><span class="label">Archived</span><strong id="stat-archived">–</strong></div>
+            </div>
+
+            <div class="filters">
+                <input type="search" id="search" placeholder="Search by name" aria-label="Search by name">
+                <select id="filter" aria-label="Filter by category">
+                    <option value="">All categories</option>
+                </select>
+            </div>
+
+            <div class="list" id="list"></div>
+
+            <div class="bulk" id="bulk" hidden>
+                <span><strong id="selected-count">0</strong> selected</span>
+                <button type="button" class="btn btn-danger" id="bulk-delete">Delete permanently</button>
+            </div>
+        </main>
     </div>
-    <h2>Admin Login</h2>
-    <form id="loginForm">
-      <div class="input-group">
-        <label>Email Address</label>
-        <input type="email" id="loginEmail" placeholder="email address" required />
-      </div>
-      <div class="input-group">
-        <label>Security Password</label>
-        <input type="password" id="loginPass" placeholder="••••••••" required />
-      </div>
-      <button type="submit">Access Dashboard</button>
-    </form>
-  </div>
 
-  <!-- Dashboard -->
-  <div id="admin-dashboard">
-    <header>
-      <h1>GK Admin Dashboard</h1>
-      <p style="color: var(--gold); letter-spacing: 3px; font-size: 10px; text-transform: uppercase; margin-top: 5px;">
-        Product Management Portal</p>
-    </header>
-
-    <div class="dashboard-grid">
-      <div id="upload-panel" class="panel">
-        <h3>New Product</h3>
-        <form id="uploadForm">
-          <div class="input-group">
-            <label>Product Name</label>
-            <input type="text" id="name" placeholder="e.g. Traditional Gold Choker" required />
-          </div>
-          <div class="input-group">
-            <label>Price (₹)</label>
-            <input type="number" id="price" placeholder="0.00" required />
-          </div>
-          <div class="input-group">
-            <label>Collection Category</label>
-            <select id="category" required>
-              <option value="" disabled selected>Choose a category</option>
-              <option value="Necklace">Necklace</option>
-              <option value="Earrings">Earrings</option>
-              <option value="Ring">Ring</option>
-              <option value="Bangle">Bangle</option>
-              <option value="Bridal Collection">Bridal Collection</option>
-              <option value="Pendant with Earrings">Pendant with Earrings</option>
-              <option value="Necklace with Earrings">Necklace with Earrings</option>
-            </select>
-          </div>
-          <div class="input-group">
-            <label>Product Description (Optional)</label>
-            <textarea id="description" placeholder="Enter product details..."></textarea>
-          </div>
-          <div class="input-group">
-            <label>Product Visual (Image)</label>
-            <input type="file" id="image" accept="image/*" required />
-          </div>
-          <button type="submit">Publish Product</button>
+    <dialog id="editor" aria-labelledby="editor-title">
+        <form id="product-form">
+            <div class="panel-head">
+                <h2 id="editor-title">Add piece</h2>
+                <button type="button" class="close" data-close aria-label="Close">×</button>
+            </div>
+            <div class="panel-body">
+                <div class="field">
+                    <span class="label">Photo</span>
+                    <div class="drop" id="drop">
+                        <p id="drop-hint">Tap to choose a photo, or drop one here</p>
+                        <img id="preview" alt="Selected photo" hidden>
+                        <input type="file" id="image" accept="image/*" aria-label="Product photo">
+                    </div>
+                </div>
+                <label class="field"><span class="label">Name</span>
+                    <input id="name" required maxlength="120" placeholder="Temple design choker"></label>
+                <label class="field"><span class="label">Price (₹)</span>
+                    <input type="number" id="price" required min="1" step="any" inputmode="decimal"></label>
+                <label class="field"><span class="label">Category</span>
+                    <select id="category" required>
+                        <option value="" disabled selected>Choose a category</option>
+                    </select></label>
+                <label class="field"><span class="label">Description (optional)</span>
+                    <textarea id="description" rows="4" maxlength="600"></textarea></label>
+                <p class="form-error" id="editor-error" role="alert"></p>
+            </div>
+            <div class="panel-foot">
+                <button type="button" class="btn btn-outline" data-close>Cancel</button>
+                <button type="submit" class="btn" id="save">Publish</button>
+            </div>
         </form>
-      </div>
-      <div id="products-list">
-        <!-- Active Inventory -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 30px;">
-          <h3 style="font-size: 1.8rem;">Current Inventory</h3>
-          <span id="item-count" style="font-size: 12px; color: var(--muted); letter-spacing: 1px;">0 ITEMS</span>
-        </div>
-        <div id="inventory-grid"></div>
+    </dialog>
 
-        <hr>
+    <dialog id="confirm" aria-labelledby="confirm-title">
+        <form id="confirm-form">
+            <h2 id="confirm-title">Delete permanently?</h2>
+            <p id="confirm-body"></p>
+            <label class="field"><span class="label">Security password</span>
+                <input type="password" id="confirm-password" autocomplete="current-password" required></label>
+            <p class="form-error" id="confirm-error" role="alert"></p>
+            <div class="confirm-actions">
+                <button type="button" class="btn btn-outline" data-close>Cancel</button>
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </div>
+        </form>
+    </dialog>
 
-        <!-- Recently Removed -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 30px;">
-          <h3 style="font-size: 1.8rem; color: var(--muted);">Recently Removed</h3>
-          <span id="removed-count" style="font-size: 12px; color: var(--muted); letter-spacing: 1px;">0 ARCHIVED</span>
-        </div>
-        <div id="removed-grid"></div>
-      </div>
-    </div>
-    <!-- Bulk Actions Bar -->
-    <div id="bulk-actions-bar">
-      <button class="btn-clear" onclick="clearSelection()">✕ Clear</button>
-      <div class="bulk-count"><span id="selected-count">0</span> Selected</div>
-      <button class="btn-bulk-delete" onclick="triggerPermanentDelete()">Permanent Delete</button>
-    </div>
-  </div>
-
-  <!-- Toast Container -->
-  <div id="toast-container"></div>
-
-  <!-- Modal Container -->
-  <div id="modal-overlay" class="modal-overlay">
-    <div id="modal" class="modal">
-      <h3 id="modal-title">Confirm Action</h3>
-      <p id="modal-body">Are you sure?</p>
-      <div id="modal-input-container" class="hidden" style="margin-bottom: 25px;">
-        <input type="password" id="modal-input" placeholder="Enter security password">
-        <p id="modal-error" style="color: var(--danger); font-size: 12px; margin-top: 5px;" class="hidden"></p>
-      </div>
-      <div class="modal-actions">
-        <button id="modal-cancel" class="btn-secondary">Cancel</button>
-        <button id="modal-confirm">Confirm</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const API_BASE = '';
-    const loginForm = document.getElementById('loginForm');
-    const uploadForm = document.getElementById('uploadForm');
-    const loginContainer = document.getElementById('login-container');
-    const dashboard = document.getElementById('admin-dashboard');
-    
-    let selectedIds = new Set();
-    let token = sessionStorage.getItem('gk_admin_token');
-
-    function showDashboard() {
-      loginContainer.classList.add('hidden');
-      dashboard.style.display = 'block';
-      document.body.style.display = 'block';
-      refreshAll();
-    }
-
-    /* Sends the session token; an expired session goes back to the login screen */
-    async function adminFetch(path, options = {}) {
-      const res = await fetch(`${API_BASE}${path}`, {
-        ...options,
-        headers: { ...options.headers, Authorization: `Bearer ${token}` }
-      });
-      if (res.status === 401) {
-        sessionStorage.removeItem('gk_admin_token');
-        location.reload();
-      }
-      return res;
-    }
-
-    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) =>
-      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-    /* Uploads are capped at 4 MB, and phone photos are often bigger */
-    async function shrinkImage(file) {
-      const bitmap = await createImageBitmap(file).catch(() => null);
-      if (!bitmap) return file;
-      const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-      if (scale === 1 && file.size < 1024 * 1024) return file;
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(bitmap.width * scale);
-      canvas.height = Math.round(bitmap.height * scale);
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.86));
-      return new File([blob], 'photo.jpg', { type: 'image/jpeg' });
-    }
-
-    /* UI Logic - Auth */
-    loginForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        const response = await fetch(`${API_BASE}/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: document.getElementById('loginEmail').value,
-            password: document.getElementById('loginPass').value
-          })
-        });
-        if (response.ok) {
-          token = (await response.json()).token;
-          sessionStorage.setItem('gk_admin_token', token);
-          showToast("Access Granted. Welcome back.", "success");
-          showDashboard();
-        } else {
-          showToast("Authentication Failed. Check credentials.", "error");
-        }
-      } catch(e) {
-        showToast("Network Error during login.", "error");
-      }
-    });
-
-    /* UI Logic - Fetching */
-    async function fetchActive() {
-      try {
-        const res = await fetch(`${API_BASE}/products?fresh=${Date.now()}`);
-        const data = await res.json();
-        const grid = document.getElementById('inventory-grid');
-        document.getElementById('item-count').innerText = `${data.length} ${data.length === 1 ? 'PIECE' : 'PIECES'}`;
-        
-        if (data.length === 0) {
-          grid.innerHTML = '<div style="grid-column: 1/-1; padding: 40px; text-align: center; color: var(--muted); border: 1px dashed var(--border);">Active inventory is empty.</div>';
-          return;
-        }
-
-        grid.innerHTML = data.map(p => `
-          <div class="inventory-item">
-            <img src="${p.image}" alt="${esc(p.name)}" loading="lazy">
-            <strong>${esc(p.name)}</strong>
-            <p style="color: var(--gold-light); font-weight: 500;">₹${Number(p.price).toLocaleString('en-IN')}</p>
-            <button class="btn-delete" onclick="softDelete('${p.id}')">Delete Piece</button>
-          </div>
-        `).join('');
-      } catch (err) { console.error(err); }
-    }
-
-    async function fetchRemoved() {
-      try {
-        const res = await adminFetch('/products/removed');
-        const data = await res.json();
-        const grid = document.getElementById('removed-grid');
-        document.getElementById('removed-count').innerText = `${data.length} ARCHIVED`;
-        
-        if (data.length === 0) {
-          grid.innerHTML = '<div style="grid-column: 1/-1; padding: 40px; text-align: center; color: var(--muted); border: 1px dashed var(--border);">No archived pieces.</div>';
-          return;
-        }
-
-        grid.innerHTML = data.map(p => `
-          <div class="inventory-item">
-            <input type="checkbox" class="item-checkbox" ${selectedIds.has(p.id) ? 'checked' : ''} onchange="toggleSelect('${p.id}')">
-            <img src="${p.image}" alt="${esc(p.name)}" loading="lazy">
-            <strong>${esc(p.name)}</strong>
-            <p style="color: var(--muted); font-size: 12px;">Archived</p>
-            <button class="btn-restore" onclick="restoreProduct('${p.id}')">Restore Piece</button>
-          </div>
-        `).join('');
-      } catch (err) { console.error(err); }
-    }
-
-    function refreshAll() {
-      fetchActive();
-      fetchRemoved();
-      updateBulkBar();
-    }
-
-    /* Actions */
-    async function softDelete(id) {
-      try {
-        const res = await adminFetch(`/products/${id}`, { method: 'DELETE' });
-        if (res.ok) {
-          showToast("Piece moved to archive.", "success");
-          refreshAll();
-        }
-      } catch(e) { showToast("Failed to archive item.", "error"); }
-    }
-
-    async function restoreProduct(id) {
-      try {
-        const res = await adminFetch(`/products/${id}/restore`, { method: 'POST' });
-        if (res.ok) {
-          showToast("Piece restored to inventory.", "success");
-          refreshAll();
-        }
-      } catch(e) { showToast("Failed to restore item.", "error"); }
-    }
-
-    uploadForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = uploadForm.querySelector('button');
-      btn.innerText = "PUBLISHING...";
-      btn.disabled = true;
-
-      const formData = new FormData(uploadForm);
-      // Ensure all fields are added if not using names on inputs
-      formData.append('name', document.getElementById('name').value);
-      formData.append('price', document.getElementById('price').value);
-      formData.append('category', document.getElementById('category').value);
-      formData.append('description', document.getElementById('description').value);
-      formData.append('image', await shrinkImage(document.getElementById('image').files[0]));
-
-      try {
-        const res = await adminFetch('/upload', { method: 'POST', body: formData });
-        if (res.ok) {
-          showToast("Product Published Successfully!", "success");
-          uploadForm.reset();
-          refreshAll();
-        } else {
-          const err = await res.json();
-          showToast(err.error || "Upload failed.", "error");
-        }
-      } catch (e) { showToast("Network error during upload.", "error"); }
-      finally {
-        btn.innerText = "PUBLISH PRODUCT";
-        btn.disabled = false;
-      }
-    });
-
-    /* Bulk Logic */
-    function toggleSelect(id) {
-      if (selectedIds.has(id)) selectedIds.delete(id);
-      else selectedIds.add(id);
-      updateBulkBar();
-    }
-
-    function updateBulkBar() {
-      const bar = document.getElementById('bulk-actions-bar');
-      const countEl = document.getElementById('selected-count');
-      if (selectedIds.size > 0) {
-        bar.classList.add('active');
-        countEl.innerText = selectedIds.size;
-      } else {
-        bar.classList.remove('active');
-      }
-    }
-
-    function clearSelection() {
-      selectedIds.clear();
-      document.querySelectorAll('.item-checkbox').forEach(cb => cb.checked = false);
-      updateBulkBar();
-    }
-
-    async function triggerPermanentDelete() {
-      const count = selectedIds.size;
-      showModal({
-        title: "Permanent Removal",
-        body: `You are about to permanently delete ${count} archived pieces. This action cannot be undone. Enter security password to confirm:`,
-        isPrompt: true,
-        confirmLabel: "Remove Permanently",
-        onConfirm: async (password) => {
-          try {
-            const res = await adminFetch('/products/bulk-delete', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ ids: Array.from(selectedIds), password })
-            });
-            const data = await res.json();
-            if (res.ok) {
-              showToast(data.message, "success");
-              selectedIds.clear();
-              refreshAll();
-              return true; // Close modal
-            } else {
-              document.getElementById('modal-error').innerText = data.error;
-              document.getElementById('modal-error').classList.remove('hidden');
-              return false; // Keep modal open
-            }
-          } catch(e) {
-            showToast("Network error during bulk delete.", "error");
-            return false;
-          }
-        }
-      });
-    }
-
-    /* Toast System */
-    function showToast(msg, type = 'gold') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      toast.className = `toast ${type}`;
-      toast.innerHTML = `<span>${msg}</span>`;
-      container.appendChild(toast);
-      
-      requestAnimationFrame(() => toast.classList.add('active'));
-      
-      setTimeout(() => {
-        toast.classList.remove('active');
-        setTimeout(() => toast.remove(), 400);
-      }, 3500);
-    }
-
-    /* Modal System */
-    let activeModalPromise = null;
-    function showModal({ title, body, isPrompt, confirmLabel, onConfirm }) {
-      const overlay = document.getElementById('modal-overlay');
-      const titleEl = document.getElementById('modal-title');
-      const bodyEl = document.getElementById('modal-body');
-      const inputCont = document.getElementById('modal-input-container');
-      const input = document.getElementById('modal-input');
-      const confirmBtn = document.getElementById('modal-confirm');
-      const cancelBtn = document.getElementById('modal-cancel');
-      const errorEl = document.getElementById('modal-error');
-
-      titleEl.innerText = title;
-      bodyEl.innerText = body;
-      confirmBtn.innerText = confirmLabel || "Confirm";
-      errorEl.classList.add('hidden');
-      input.value = "";
-      
-      if (isPrompt) inputCont.classList.remove('hidden');
-      else inputCont.classList.add('hidden');
-
-      overlay.classList.add('active');
-
-      return new Promise((resolve) => {
-        const close = () => {
-          overlay.classList.remove('active');
-          confirmBtn.onclick = null;
-          cancelBtn.onclick = null;
-        };
-
-        confirmBtn.onclick = async () => {
-          const result = await onConfirm(isPrompt ? input.value : true);
-          if (result !== false) {
-            close();
-            resolve(true);
-          }
-        };
-
-        cancelBtn.onclick = () => {
-          close();
-          resolve(false);
-        };
-      });
-    }
-
-    // Replace native dialogs
-    window.alert = (msg) => showToast(msg);
-    window.confirm = (msg) => {
-        // Since window.confirm is synchronous and we can't make it so with custom DOM,
-        // we should avoid using it or refactor callers. 
-        // For this task, I've already refactored the delete logic.
-        console.warn("Native confirm() called. Use showModal instead.");
-    };
-
-    if (token) showDashboard();
-  </script>
+    <div id="toasts" role="status"></div>
+    <script src="/backend/admin.js"></script>
 </body>
+
 </html>

@@ -4,8 +4,8 @@
   "description": "Product management portal for GK Fashion Jewellery.",
   "start_url": "/admin",
   "display": "standalone",
-  "background_color": "#0E0D0C",
-  "theme_color": "#C8A97E",
+  "background_color": "#151112",
+  "theme_color": "#151112",
   "icons": [
     {
       "src": "/logo.png",

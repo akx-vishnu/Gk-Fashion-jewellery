@@ -92,30 +92,55 @@ app.get('/products/removed', requireAdmin, async (req, res) => {
   res.set('Cache-Control', 'private, no-store').json(rows);
 });
 
-app.post('/upload', requireAdmin, upload.single('image'), async (req, res) => {
-  const { name, price, category, description } = req.body;
-  if (!req.file) return res.status(400).json({ error: 'Image is required' });
-  if (!name || !price || !category) {
-    return res.status(400).json({ error: 'Name, price, and category are required' });
-  }
+// Returns { error } or the cleaned product fields
+function readFields({ name, price, category, description }) {
+  if (!name?.trim() || !price || !category?.trim()) return { error: 'Name, price, and category are required' };
   const priceNum = parseFloat(price);
-  if (isNaN(priceNum) || priceNum <= 0) {
-    return res.status(400).json({ error: 'Invalid price. Must be a positive number.' });
-  }
-  const ext = IMAGE_TYPES[req.file.mimetype];
-  if (!ext) return res.status(400).json({ error: 'Image must be JPG, PNG, WebP, GIF or AVIF' });
+  if (isNaN(priceNum) || priceNum <= 0) return { error: 'Invalid price. Must be a positive number.' };
+  return { name: name.trim(), price: priceNum, category: category.trim(), description: description?.trim() || null };
+}
 
-  const { url } = await put(`products/${Date.now()}.${ext}`, req.file.buffer, {
+async function storeImage(file) {
+  const ext = IMAGE_TYPES[file.mimetype];
+  const { url } = await put(`products/${Date.now()}.${ext}`, file.buffer, {
     access: 'public',
-    contentType: req.file.mimetype,
+    contentType: file.mimetype,
     addRandomSuffix: true,
   });
+  return url;
+}
 
+const badType = (file) => file && !IMAGE_TYPES[file.mimetype];
+const TYPE_ERROR = 'Image must be JPG, PNG, WebP, GIF or AVIF';
+
+app.post('/upload', requireAdmin, upload.single('image'), async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'Image is required' });
+  const fields = readFields(req.body);
+  if (fields.error) return res.status(400).json(fields);
+  if (badType(req.file)) return res.status(400).json({ error: TYPE_ERROR });
+
+  const url = await storeImage(req.file);
   const [product] = await sql`
     INSERT INTO products (name, price, category, image, description)
-    VALUES (${name.trim()}, ${priceNum}, ${category.trim()}, ${url}, ${description?.trim() || null})
+    VALUES (${fields.name}, ${fields.price}, ${fields.category}, ${url}, ${fields.description})
     RETURNING id, created_at, name, price::float8 AS price, category, description, image`;
   res.json({ message: 'Product uploaded successfully!', product });
+});
+
+// Edit details; the photo is only replaced when a new one is sent
+app.patch('/products/:id', requireAdmin, upload.single('image'), async (req, res) => {
+  const fields = readFields(req.body || {});
+  if (fields.error) return res.status(400).json(fields);
+  if (badType(req.file)) return res.status(400).json({ error: TYPE_ERROR });
+
+  const url = req.file ? await storeImage(req.file) : null;
+  const [product] = await sql`
+    UPDATE products SET name = ${fields.name}, price = ${fields.price}, category = ${fields.category},
+      description = ${fields.description}, image = COALESCE(${url}, image)
+    WHERE id = ${req.params.id}
+    RETURNING id, created_at, name, price::float8 AS price, category, description, image`;
+  if (!product) return res.status(404).json({ error: 'Product not found' });
+  res.json({ message: 'Product updated', product });
 });
 
 app.delete('/products/:id', requireAdmin, async (req, res) => {
