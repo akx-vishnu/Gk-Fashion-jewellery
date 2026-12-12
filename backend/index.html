@@ -594,6 +594,27 @@
     const dashboard = document.getElementById('admin-dashboard');
     
     let selectedIds = new Set();
+    let token = sessionStorage.getItem('gk_admin_token');
+
+    function showDashboard() {
+      loginContainer.classList.add('hidden');
+      dashboard.style.display = 'block';
+      document.body.style.display = 'block';
+      refreshAll();
+    }
+
+    /* Sends the session token; an expired session goes back to the login screen */
+    async function adminFetch(path, options = {}) {
+      const res = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers: { ...options.headers, Authorization: `Bearer ${token}` }
+      });
+      if (res.status === 401) {
+        sessionStorage.removeItem('gk_admin_token');
+        location.reload();
+      }
+      return res;
+    }
 
     /* PWA Registration */
     if ('serviceWorker' in navigator) {
@@ -617,11 +638,10 @@
           })
         });
         if (response.ok) {
-          loginContainer.classList.add('hidden');
-          dashboard.style.display = 'block';
-          document.body.style.display = 'block';
+          token = (await response.json()).token;
+          sessionStorage.setItem('gk_admin_token', token);
           showToast("Access Granted. Welcome back.", "success");
-          refreshAll();
+          showDashboard();
         } else {
           showToast("Authentication Failed. Check credentials.", "error");
         }
@@ -633,7 +653,7 @@
     /* UI Logic - Fetching */
     async function fetchActive() {
       try {
-        const res = await fetch(`${API_BASE}/products`);
+        const res = await fetch(`${API_BASE}/products?fresh=${Date.now()}`);
         const data = await res.json();
         const grid = document.getElementById('inventory-grid');
         document.getElementById('item-count').innerText = `${data.length} ${data.length === 1 ? 'PIECE' : 'PIECES'}`;
@@ -656,7 +676,7 @@
 
     async function fetchRemoved() {
       try {
-        const res = await fetch(`${API_BASE}/products/removed`);
+        const res = await adminFetch('/products/removed');
         const data = await res.json();
         const grid = document.getElementById('removed-grid');
         document.getElementById('removed-count').innerText = `${data.length} ARCHIVED`;
@@ -687,7 +707,7 @@
     /* Actions */
     async function softDelete(id) {
       try {
-        const res = await fetch(`${API_BASE}/products/${id}`, { method: 'DELETE' });
+        const res = await adminFetch(`/products/${id}`, { method: 'DELETE' });
         if (res.ok) {
           showToast("Piece moved to archive.", "success");
           refreshAll();
@@ -697,7 +717,7 @@
 
     async function restoreProduct(id) {
       try {
-        const res = await fetch(`${API_BASE}/products/${id}/restore`, { method: 'POST' });
+        const res = await adminFetch(`/products/${id}/restore`, { method: 'POST' });
         if (res.ok) {
           showToast("Piece restored to inventory.", "success");
           refreshAll();
@@ -720,7 +740,7 @@
       formData.append('image', document.getElementById('image').files[0]);
 
       try {
-        const res = await fetch(`${API_BASE}/upload`, { method: 'POST', body: formData });
+        const res = await adminFetch('/upload', { method: 'POST', body: formData });
         if (res.ok) {
           showToast("Product Published Successfully!", "success");
           uploadForm.reset();
@@ -769,7 +789,7 @@
         confirmLabel: "Remove Permanently",
         onConfirm: async (password) => {
           try {
-            const res = await fetch(`${API_BASE}/products/bulk-delete`, {
+            const res = await adminFetch('/products/bulk-delete', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ ids: Array.from(selectedIds), password })
@@ -862,6 +882,8 @@
         // For this task, I've already refactored the delete logic.
         console.warn("Native confirm() called. Use showModal instead.");
     };
+
+    if (token) showDashboard();
   </script>
 </body>
 </html>

@@ -22,8 +22,8 @@ A high-performance, mobile-first e-commerce platform for premium artificial jewe
 
 ### Backend & API
 - **Node.js & Express**: Scalable server architecture.
-- **Supabase (PostgreSQL)**: Secure, real-time database for product storage.
-- **Supabase Storage**: High-resolution image hosting with CDN optimization.
+- **Neon (PostgreSQL)**: Serverless database for product storage.
+- **Vercel Blob**: Product image hosting with CDN delivery.
 - **Vercel**: Serverless function deployment for global scalability.
 
 ---
@@ -32,7 +32,7 @@ A high-performance, mobile-first e-commerce platform for premium artificial jewe
 
 ### 1. Requirements
 - Node.js (v18+)
-- Supabase Project
+- A Vercel project with Neon and Blob storage connected
 
 ### 2. Quick Setup
 ```bash
@@ -42,28 +42,10 @@ npm install
 ```
 
 ### 3. Environment Configuration
-Copy the `.env.example` to `.env` and fill in your credentials:
-```env
-SUPABASE_URL=your_project_url
-SUPABASE_ANON_KEY=your_anon_key
-ADMIN_USER=admin@example.com
-ADMIN_PASS=your_secure_password
-```
+Run `vercel env pull .env.local`, or copy `.env.example` to `.env` and fill in your values.
 
 ### 4. Database Schema
-Execute the following SQL in your Supabase Dashboard:
-```sql
-create table products (
-  id uuid default gen_random_uuid() primary key,
-  created_at timestamptz default now(),
-  name text not null,
-  price numeric not null,
-  category text checking (category in ('Necklace', 'Earrings', 'Ring', 'Bangle', 'Bridal Collection', 'Pendant with Earrings', 'Necklace with Earrings')),
-  description text,
-  image text,
-  deleted_at timestamptz default null
-);
-```
+Run [`schema.sql`](schema.sql) against your Neon database.
 
 ---
 

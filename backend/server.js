@@ -3,269 +3,163 @@ const multer = require('multer');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
-const { createClient } = require('@supabase/supabase-js');
-require('dotenv').config();
-
+const crypto = require('crypto');
+const { neon } = require('@neondatabase/serverless');
+const { put, del } = require('@vercel/blob');
+require('dotenv').config({ path: ['.env.local', '.env'], quiet: true });
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Supabase Configuration
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY;
-
-if (!SUPABASE_URL || !SUPABASE_KEY) {
-  console.error("CRITICAL ERROR: Supabase credentials are missing! Check your .env file or Vercel environment variables.");
+if (!process.env.DATABASE_URL) {
+  console.error('CRITICAL ERROR: DATABASE_URL is missing. Check .env.local or the Vercel environment variables.');
 }
 
-const supabase = createClient(SUPABASE_URL || '', SUPABASE_KEY || '');
+// Created on first use so a missing variable returns an error response instead of crashing the function
+let client;
+const sql = (strings, ...values) => {
+  client = client || neon(process.env.DATABASE_URL);
+  return client(strings, ...values);
+};
 
-// Security Credentials for Admin Login
 const ADMIN_USER = process.env.ADMIN_USER;
 const ADMIN_PASS = process.env.ADMIN_PASS;
 
 if (!ADMIN_USER || !ADMIN_PASS) {
-  console.warn("WARNING: Admin credentials are not set. Admin login will fail.");
+  console.warn('WARNING: Admin credentials are not set. Admin login will fail.');
 }
 
-// Middleware
-app.use(helmet()); 
+// --- Admin sessions: signed, expiring tokens (stateless, so they work on serverless) ---
+const SESSION_MS = 12 * 60 * 60 * 1000;
+const sign = (value) => crypto.createHmac('sha256', String(ADMIN_PASS)).update(value).digest('hex');
+const safeEqual = (a, b) => {
+  const x = Buffer.from(String(a));
+  const y = Buffer.from(String(b));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+};
+const createToken = () => {
+  const expires = String(Date.now() + SESSION_MS);
+  return `${expires}.${sign(expires)}`;
+};
 
-// Rate limiting
-const generalLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, 
-  max: 100,
-  message: { error: 'Too many requests from this IP, please try again after 15 minutes' }
-});
+function requireAdmin(req, res, next) {
+  const [expires, signature] = (req.headers.authorization || '').replace(/^Bearer /, '').split('.');
+  if (ADMIN_PASS && expires && signature && safeEqual(signature, sign(expires)) && Number(expires) > Date.now()) {
+    return next();
+  }
+  res.status(401).json({ error: 'Please log in again' });
+}
 
-const adminLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000, // 1 hour
-  max: 10, // max 10 attempts
-  message: { error: 'Too many login attempts, please try again after an hour' }
-});
+app.set('trust proxy', 1);
+app.use(helmet());
 
-app.use('/products', generalLimiter);
-app.use('/login', adminLimiter);
-app.use('/upload', adminLimiter);
+const tooMany = (what) => ({ error: `Too many ${what}, please try again later` });
+app.use('/products', rateLimit({ windowMs: 15 * 60 * 1000, max: 300, message: tooMany('requests') }));
+app.use('/login', rateLimit({ windowMs: 60 * 60 * 1000, max: 10, skipSuccessfulRequests: true, message: tooMany('login attempts') }));
 
 app.use(cors());
 app.use(express.json());
 
-// Request logging for debugging
-app.use((req, res, next) => {
-  console.log(`${req.method} ${req.url}`);
+app.post('/login', (req, res) => {
+  const { email, password } = req.body || {};
+  if (ADMIN_USER && ADMIN_PASS && safeEqual(email, ADMIN_USER) && safeEqual(password, ADMIN_PASS)) {
+    return res.json({ success: true, token: createToken() });
+  }
+  res.status(401).json({ success: false, message: 'Invalid credentials' });
+});
+
+// Vercel caps request bodies at 4.5 MB
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 4 * 1024 * 1024 } });
+const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
+const ID = /^\d{1,18}$/;
+
+app.param('id', (req, res, next, id) => {
+  if (!ID.test(id)) return res.status(400).json({ error: 'Invalid product ID' });
   next();
 });
 
-// Login Endpoint
-app.post('/login', (req, res) => {
-    const { email, password } = req.body;
-    if (email === ADMIN_USER && password === ADMIN_PASS) {
-        res.json({ success: true, token: "session_token_12345" });
-    } else {
-        res.status(401).json({ success: false, message: "Invalid credentials" });
-    }
+app.get('/products', async (req, res) => {
+  const rows = await sql`
+    SELECT id, created_at, name, price::float8 AS price, category, description, image
+    FROM products WHERE deleted_at IS NULL ORDER BY created_at DESC`;
+  res.json(rows);
 });
 
-// Multer in-memory storage for Vercel serverless functions
-const upload = multer({ storage: multer.memoryStorage() });
+app.get('/products/removed', requireAdmin, async (req, res) => {
+  const rows = await sql`
+    SELECT id, created_at, name, price::float8 AS price, category, description, image, deleted_at
+    FROM products WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC`;
+  res.set('Cache-Control', 'private, no-store').json(rows);
+});
 
-// API Routes
-app.get('/products', async (req, res, next) => {
-  try {
-    const { data, error } = await supabase
-      .from('products')
-      .select('*')
-      .is('deleted_at', null)
-      .order('created_at', { ascending: false });
-
-    if (error) throw error;
-    res.json(data);
-  } catch (err) {
-    next(err);
+app.post('/upload', requireAdmin, upload.single('image'), async (req, res) => {
+  const { name, price, category, description } = req.body;
+  if (!req.file) return res.status(400).json({ error: 'Image is required' });
+  if (!name || !price || !category) {
+    return res.status(400).json({ error: 'Name, price, and category are required' });
   }
-});
-
-app.get('/products/removed', async (req, res, next) => {
-  try {
-    const { data, error } = await supabase
-      .from('products')
-      .select('*')
-      .not('deleted_at', 'is', null)
-      .order('deleted_at', { ascending: false });
-
-    if (error) throw error;
-    res.json(data);
-  } catch (err) {
-    next(err);
+  const priceNum = parseFloat(price);
+  if (isNaN(priceNum) || priceNum <= 0) {
+    return res.status(400).json({ error: 'Invalid price. Must be a positive number.' });
   }
-});
+  const ext = IMAGE_TYPES[req.file.mimetype];
+  if (!ext) return res.status(400).json({ error: 'Image must be JPG, PNG, WebP, GIF or AVIF' });
 
-app.post('/upload', upload.single('image'), async (req, res, next) => {
-  try {
-    const { name, price, category } = req.body;
-    if (!req.file) {
-      return res.status(400).json({ error: 'Image is required' });
-    }
-
-    // Basic Validation
-    if (!name || !price || !category) {
-      return res.status(400).json({ error: 'Name, price, and category are required' });
-    }
-
-    const priceNum = parseFloat(price);
-    if (isNaN(priceNum) || priceNum <= 0) {
-      return res.status(400).json({ error: 'Invalid price. Must be a positive number.' });
-    }
-
-    const fileExt = req.file.originalname.split('.').pop();
-    const fileName = `${Date.now()}.${fileExt}`;
-    const filePath = `products/${fileName}`;
-
-    // 1. Upload to Supabase Storage
-    const { data: uploadData, error: uploadError } = await supabase.storage
-      .from('product-images')
-      .upload(filePath, req.file.buffer, {
-        contentType: req.file.mimetype,
-        upsert: false
-      });
-
-    if (uploadError) {
-      console.error('Supabase Storage Error:', uploadError);
-      throw uploadError;
-    }
-
-    // 2. Get Public URL
-    const { data: { publicUrl } } = supabase.storage
-      .from('product-images')
-      .getPublicUrl(filePath);
-
-    // 3. Save to Supabase DB
-    const { data: dbData, error: dbError } = await supabase
-      .from('products')
-      .insert([
-        { 
-          name: name.trim(), 
-          price: priceNum, 
-          category: category.trim(), 
-          image: publicUrl, 
-          description: req.body.description ? req.body.description.trim() : null 
-        }
-      ])
-      .select();
-
-    if (dbError) {
-      console.error('Supabase DB Error:', dbError);
-      throw dbError;
-    }
-    res.json({ message: 'Product uploaded successfully!', product: dbData[0] });
-  } catch (err) {
-    console.error('Upload Process Caught Error:', err);
-    next(err);
-  }
-});
-
-app.delete('/products/:id', async (req, res, next) => {
-  try {
-    const { id } = req.params;
-    
-    const { error } = await supabase
-      .from('products')
-      .update({ deleted_at: new Date().toISOString() })
-      .eq('id', id);
-
-    if (error) throw error;
-    res.json({ message: 'Product moved to Removed section' });
-  } catch (err) {
-    next(err);
-  }
-});
-
-app.post('/products/:id/restore', async (req, res, next) => {
-  try {
-    const { id } = req.params;
-    const { error } = await supabase
-      .from('products')
-      .update({ deleted_at: null })
-      .eq('id', id);
-
-    if (error) throw error;
-    res.json({ message: 'Product restored successfully' });
-  } catch (err) {
-    next(err);
-  }
-});
-
-app.post('/products/bulk-delete', async (req, res, next) => {
-  try {
-    const { ids, password } = req.body;
-    
-    if (password !== ADMIN_PASS) {
-      return res.status(401).json({ error: 'Incorrect security password' });
-    }
-
-    if (!ids || !Array.isArray(ids) || ids.length === 0) {
-      return res.status(400).json({ error: 'No product IDs provided' });
-    }
-
-    // Get products to find image paths for cleanup
-    const { data: products, error: fetchError } = await supabase
-      .from('products')
-      .select('image')
-      .in('id', ids);
-
-    if (fetchError) throw fetchError;
-
-    // Cleanup storage
-    for (const product of products) {
-      if (product.image) {
-        try {
-          const url = new URL(product.image);
-          const storageBucket = 'product-images';
-          const searchStr = `/${storageBucket}/`;
-          const index = url.pathname.indexOf(searchStr);
-          
-          if (index !== -1) {
-            const filePath = url.pathname.substring(index + searchStr.length);
-            await supabase.storage.from(storageBucket).remove([filePath]);
-          }
-        } catch (urlErr) {
-          console.warn('Could not parse image URL for storage cleanup:', urlErr.message);
-        }
-      }
-    }
-
-    // Final permanent delete from DB
-    const { error: deleteError } = await supabase
-      .from('products')
-      .delete()
-      .in('id', ids);
-
-    if (deleteError) throw deleteError;
-
-    res.json({ message: `${ids.length} pieces permanently removed from archive` });
-  } catch (err) {
-    next(err);
-  }
-});
-
-// Global Error Handler
-app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).json({ 
-    success: false, 
-    message: 'Something went wrong on the server!',
-    error: process.env.NODE_ENV === 'production' ? {} : err.message
+  const { url } = await put(`products/${Date.now()}.${ext}`, req.file.buffer, {
+    access: 'public',
+    contentType: req.file.mimetype,
+    addRandomSuffix: true,
   });
+
+  const [product] = await sql`
+    INSERT INTO products (name, price, category, image, description)
+    VALUES (${name.trim()}, ${priceNum}, ${category.trim()}, ${url}, ${description?.trim() || null})
+    RETURNING id, created_at, name, price::float8 AS price, category, description, image`;
+  res.json({ message: 'Product uploaded successfully!', product });
 });
 
-// For Vercel Serverless Functions, we export the app
+app.delete('/products/:id', requireAdmin, async (req, res) => {
+  await sql`UPDATE products SET deleted_at = now() WHERE id = ${req.params.id}`;
+  res.json({ message: 'Product moved to Removed section' });
+});
+
+app.post('/products/:id/restore', requireAdmin, async (req, res) => {
+  await sql`UPDATE products SET deleted_at = NULL WHERE id = ${req.params.id}`;
+  res.json({ message: 'Product restored successfully' });
+});
+
+app.post('/products/bulk-delete', requireAdmin, async (req, res) => {
+  const { ids, password } = req.body || {};
+  // 403, not 401: the session is still valid, only the confirmation password is wrong
+  if (!safeEqual(password, ADMIN_PASS)) {
+    return res.status(403).json({ error: 'Incorrect security password' });
+  }
+  if (!Array.isArray(ids) || ids.length === 0 || !ids.every((id) => ID.test(id))) {
+    return res.status(400).json({ error: 'No valid product IDs provided' });
+  }
+
+  // Only archived pieces can be removed permanently
+  const removed = await sql`
+    DELETE FROM products WHERE id = ANY(${ids}::bigint[]) AND deleted_at IS NOT NULL RETURNING image`;
+
+  const blobs = removed.map((p) => p.image).filter((url) => url?.includes('.blob.vercel-storage.com/'));
+  if (blobs.length) {
+    await del(blobs).catch((err) => console.warn('Image cleanup failed:', err.message));
+  }
+  res.json({ message: `${removed.length} pieces permanently removed from archive` });
+});
+
+app.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError) {
+    return res.status(413).json({ error: 'Image is too large (max 4 MB)' });
+  }
+  console.error(err.stack);
+  res.status(500).json({ success: false, error: 'Something went wrong on the server' });
+});
+
+// Vercel imports the app; `npm start` runs it directly
 module.exports = app;
 
-if (process.env.NODE_ENV !== 'production') {
-  app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
-  });
+if (require.main === module) {
+  app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`));
 }
-
-
