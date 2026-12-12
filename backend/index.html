@@ -616,13 +616,24 @@
       return res;
     }
 
-    /* PWA Registration */
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/backend/admin-sw.js').then(reg => {
-          console.log('Admin SW Registered');
-        }).catch(err => console.log('SW Reg failed', err));
-      });
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    /* Uploads are capped at 4 MB, and phone photos are often bigger */
+    async function shrinkImage(file) {
+      const bitmap = await createImageBitmap(file).catch(() => null);
+      if (!bitmap) return file;
+      const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+      if (scale === 1 && file.size < 1024 * 1024) return file;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.86));
+      return new File([blob], 'photo.jpg', { type: 'image/jpeg' });
     }
 
     /* UI Logic - Auth */
@@ -665,8 +676,8 @@
 
         grid.innerHTML = data.map(p => `
           <div class="inventory-item">
-            <img src="${p.image}" alt="${p.name}" loading="lazy">
-            <strong>${p.name}</strong>
+            <img src="${p.image}" alt="${esc(p.name)}" loading="lazy">
+            <strong>${esc(p.name)}</strong>
             <p style="color: var(--gold-light); font-weight: 500;">₹${Number(p.price).toLocaleString('en-IN')}</p>
             <button class="btn-delete" onclick="softDelete('${p.id}')">Delete Piece</button>
           </div>
@@ -689,8 +700,8 @@
         grid.innerHTML = data.map(p => `
           <div class="inventory-item">
             <input type="checkbox" class="item-checkbox" ${selectedIds.has(p.id) ? 'checked' : ''} onchange="toggleSelect('${p.id}')">
-            <img src="${p.image}" alt="${p.name}" loading="lazy">
-            <strong>${p.name}</strong>
+            <img src="${p.image}" alt="${esc(p.name)}" loading="lazy">
+            <strong>${esc(p.name)}</strong>
             <p style="color: var(--muted); font-size: 12px;">Archived</p>
             <button class="btn-restore" onclick="restoreProduct('${p.id}')">Restore Piece</button>
           </div>
@@ -737,7 +748,7 @@
       formData.append('price', document.getElementById('price').value);
       formData.append('category', document.getElementById('category').value);
       formData.append('description', document.getElementById('description').value);
-      formData.append('image', document.getElementById('image').files[0]);
+      formData.append('image', await shrinkImage(document.getElementById('image').files[0]));
 
       try {
         const res = await adminFetch('/upload', { method: 'POST', body: formData });

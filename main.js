@@ -1,417 +1,302 @@
 /**
- * GK Fashion Jewellery - Main JS
- * Extracted for better caching and performance
+ * GK Fashion Jewellery - storefront
  */
-
-const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-    ? 'http://localhost:5000'
-    : '';
-
-let cart = JSON.parse(localStorage.getItem('gk_cart')) || [];
-let allProducts = []; // Store all products for filtering
-let lastFetchTime = 0;
-const CACHE_DURATION = 120000; // 2 minutes cache
-
-// SEO-optimised display labels for each product category
+const WHATSAPP = '919487724818';
 const CATEGORY_LABELS = {
-    'Necklace': 'Necklace Jewellery',
-    'Earrings': 'Earrings Collection',
-    'Ring': 'Rings & Finger Rings',
-    'Bangle': 'Bangles & Bracelets',
-    'Bridal Collection': 'Bridal Jewellery Collection',
-    'Pendant with Earrings': 'Pendant with Earrings Set',
-    'Necklace with Earrings': 'Necklace & Earrings Set',
+    'Necklace with Earrings': 'Necklace & Earring Sets',
+    'Bridal Collection': 'Bridal Collection',
+    'Necklace': 'Necklaces',
+    'Pendant with Earrings': 'Pendant Sets',
+    'Earrings': 'Earrings',
+    'Bangle': 'Bangles',
+    'Ring': 'Rings',
 };
 
-// Returns the SEO label for a category, falling back to the raw value
-function getCategoryLabel(cat) {
-    return CATEGORY_LABELS[cat] || cat;
-}
+const $ = (selector) => document.querySelector(selector);
+const label = (category) => CATEGORY_LABELS[category] || category || 'Jewellery';
+const rupees = (value) => `₹${Number(value).toLocaleString('en-IN')}`;
+const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const whatsappLink = (text) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
 
-function toggleMenu() {
-    const navMenu = document.getElementById('nav-menu');
-    const hamburgerIcon = document.querySelector('.hamburger i');
-    if (window.innerWidth <= 768) {
-        navMenu.classList.toggle('active');
-        hamburgerIcon.classList.toggle('fa-bars');
-        hamburgerIcon.classList.toggle('fa-times');
+let products = [];
+let cart = readCart();
+let activeCategory = 'all';
+
+function readCart() {
+    try {
+        const saved = JSON.parse(localStorage.getItem('gk_cart'));
+        return Array.isArray(saved) ? saved : [];
+    } catch {
+        return [];
     }
 }
 
-function showToast(message, duration = 3000) {
-    const container = document.getElementById('toast-container');
-    if (!container) return;
+/* ---------- Bag ---------- */
 
-    const toast = document.createElement('div');
-    toast.className = 'toast';
-    toast.innerHTML = `<span class="toast-message">${message}</span>`;
-
-    container.appendChild(toast);
-
-    setTimeout(() => {
-        toast.classList.add('removing');
-        toast.addEventListener('animationend', () => toast.remove());
-    }, duration);
-}
-
-async function toggleCart() {
-    const modal = document.getElementById('cart-modal');
-    const isFlex = modal.style.display === 'flex';
-
-    if (!isFlex) {
-        // Proactively refresh products and sync cart before showing
-        await fetchProducts(true);
-        renderCart();
-        modal.style.display = 'flex';
-
-        const navMenu = document.getElementById('nav-menu');
-        if (navMenu && navMenu.classList.contains('active')) {
-            toggleMenu();
-        }
-    } else {
-        modal.style.display = 'none';
-    }
-}
-
-function updateCartCount() {
-    const countEl = document.getElementById('cart-count');
-    if (countEl) {
-        countEl.innerText = cart.reduce((sum, item) => sum + item.quantity, 0);
-    }
+function saveCart() {
     localStorage.setItem('gk_cart', JSON.stringify(cart));
-}
-
-function syncCart(products) {
-    const validIds = new Set(products.map(p => String(p.id)));
-    const initialCartLength = cart.length;
-    const removedItems = cart.filter(item => !validIds.has(String(item.id)));
-
-    cart = cart.filter(item => validIds.has(String(item.id)));
-
-    if (cart.length !== initialCartLength) {
-        updateCartCount();
-        const names = removedItems.map(i => i.name).join(', ');
-        showToast(`Unavailable items removed: ${names}`);
+    const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const badge = $('#cart-count');
+    if (badge) {
+        badge.textContent = count;
+        badge.hidden = count === 0;
     }
-}
-
-function addToCart(id, name, price, image) {
-    const existingItem = cart.find(item => item.id === id);
-    if (existingItem) {
-        existingItem.quantity += 1;
-    } else {
-        cart.push({ id, name, price: parseInt(price), image, quantity: 1 });
-    }
-
-    updateCartCount();
-    showToast(`${name} added to cart!`);
-}
-
-function removeFromCart(index) {
-    cart.splice(index, 1);
-    updateCartCount();
     renderCart();
 }
 
-function changeQuantity(index, delta) {
-    cart[index].quantity += delta;
-    if (cart[index].quantity <= 0) {
-        cart.splice(index, 1);
-    }
-    updateCartCount();
-    renderCart();
+/* Keep the bag in step with the catalogue: drop sold pieces, refresh prices and photos */
+function syncCart() {
+    const byId = new Map(products.map((p) => [String(p.id), p]));
+    const gone = cart.filter((item) => !byId.has(String(item.id)));
+    cart = cart
+        .filter((item) => byId.has(String(item.id)))
+        .map((item) => {
+            const p = byId.get(String(item.id));
+            return { id: String(p.id), name: p.name, price: p.price, image: p.image, quantity: item.quantity };
+        });
+    saveCart();
+    if (gone.length) toast(`No longer available: ${gone.map((i) => i.name).join(', ')}`);
+}
+
+function addToCart(id) {
+    const p = products.find((x) => String(x.id) === id);
+    if (!p) return;
+    const item = cart.find((x) => String(x.id) === id);
+    if (item) item.quantity += 1;
+    else cart.push({ id, name: p.name, price: p.price, image: p.image, quantity: 1 });
+    saveCart();
+    toast(`Added to your bag: ${p.name}`);
+}
+
+function changeQuantity(id, delta) {
+    const item = cart.find((x) => String(x.id) === id);
+    if (!item) return;
+    item.quantity += delta;
+    if (item.quantity <= 0) cart = cart.filter((x) => x !== item);
+    saveCart();
+}
+
+function cartTotal() {
+    return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 }
 
 function renderCart() {
-    const container = document.getElementById('cart-items-container');
-    const totalEl = document.getElementById('cart-total');
-    let total = 0;
+    const list = $('#cart-items');
+    if (!list) return;
 
-    if (!container || !totalEl) return;
-
-    if (cart.length === 0) {
-        container.innerHTML = '<p>Your cart is empty.</p>';
-        totalEl.innerText = '₹0';
+    $('#cart-footer').hidden = cart.length === 0;
+    if (!cart.length) {
+        list.innerHTML = `<div class="empty"><p>Your bag is empty.</p>
+            <a class="btn" href="/new-arrivals">Browse the collection</a></div>`;
         return;
     }
 
-    container.innerHTML = cart.map((item, index) => {
-        total += item.price * item.quantity;
-        const imgSrc = item.image.startsWith('http') ? item.image : `${API_BASE}${item.image}`;
-        return `
-            <div class="cart-item">
-                <img src="${imgSrc}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/60x60?text=Jewel'">
-                <div class="cart-item-info">
-                    <strong>${item.name}</strong><br>
-                    <small>₹${item.price}</small>
-                    <div class="quantity-control">
-                        <button onclick="changeQuantity(${index}, -1)">-</button>
-                        <span>${item.quantity}</span>
-                        <button onclick="changeQuantity(${index}, 1)">+</button>
-                    </div>
-                </div>
-                <div style="text-align:right;">
-                    <div style="font-weight:600; margin-bottom: 5px;">
-                        ₹${item.price * item.quantity}
-                    </div>
-                    <button class="btn-remove" onclick="removeFromCart(${index})" title="Remove item">
-                        <i class="fas fa-trash-alt"></i>
-                    </button>
+    list.innerHTML = cart.map((item) => `
+        <div class="cart-item">
+            <img src="${esc(item.image)}" alt="">
+            <div>
+                <p class="cart-name">${esc(item.name)}</p>
+                <p class="price">${rupees(item.price * item.quantity)}</p>
+                <div class="stepper">
+                    <button type="button" data-qty="-1" data-id="${esc(item.id)}" aria-label="Decrease quantity">−</button>
+                    <span>${item.quantity}</span>
+                    <button type="button" data-qty="1" data-id="${esc(item.id)}" aria-label="Increase quantity">+</button>
                 </div>
             </div>
-        `;
-    }).join('');
-    totalEl.innerText = `₹${total}`;
+            <button type="button" class="link" data-qty="-${item.quantity}" data-id="${esc(item.id)}">Remove</button>
+        </div>`).join('');
+    $('#cart-total').textContent = rupees(cartTotal());
 }
 
-async function checkoutWhatsApp() {
-    if (cart.length === 0) {
-        showToast("Your cart is empty!");
-        return;
+function checkout() {
+    if (!cart.length) return;
+    const lines = cart.map((i) => `*${i.name}* (Qty: ${i.quantity}) - ${rupees(i.price * i.quantity)}`);
+    const message = `Hello GK Fashion Jewellery, I'd like to order:\n\n${lines.join('\n')}\n\n*Total estimate:* ${rupees(cartTotal())}\n\nPlease let me know about availability and shipping.`;
+    window.open(whatsappLink(message), '_blank', 'noopener');
+}
+
+/* ---------- Product views ---------- */
+
+function productCard(p, index) {
+    const id = esc(p.id);
+    return `
+        <article class="card">
+            <button type="button" class="card-media" data-view="${id}" aria-label="View ${esc(p.name)}">
+                <img src="${esc(p.image)}" alt="${esc(p.name)} - ${esc(label(p.category))}" loading="${index < 4 ? 'eager' : 'lazy'}">
+            </button>
+            <p class="eyebrow">${esc(label(p.category))}</p>
+            <h3><button type="button" data-view="${id}">${esc(p.name)}</button></h3>
+            <p class="price">${rupees(p.price)}</p>
+            <button type="button" class="btn btn-outline" data-add="${id}">Add to bag</button>
+        </article>`;
+}
+
+function openProduct(id) {
+    const p = products.find((x) => String(x.id) === id);
+    if (!p) return;
+    const ask = `Hello GK Fashion Jewellery, is "${p.name}" (${rupees(p.price)}) available?\n${p.image}`;
+    $('#product-view').innerHTML = `
+        <button type="button" class="close" data-close aria-label="Close">×</button>
+        <img src="${esc(p.image)}" alt="${esc(p.name)}">
+        <div class="view-body">
+            <p class="eyebrow">${esc(label(p.category))}</p>
+            <h2>${esc(p.name)}</h2>
+            <p class="price">${rupees(p.price)}</p>
+            ${p.description ? `<p class="muted">${esc(p.description)}</p>` : ''}
+            <button type="button" class="btn" data-add="${esc(p.id)}">Add to bag</button>
+            <a class="btn btn-outline" href="${esc(whatsappLink(ask))}" target="_blank" rel="noopener">Ask on WhatsApp</a>
+            <p class="note">Shipping is confirmed on WhatsApp.</p>
+        </div>`;
+    $('#product-view').showModal();
+}
+
+/* Shop page */
+function renderShop() {
+    const grid = $('#product-container');
+    if (!grid) return;
+
+    const term = $('#product-search').value.trim().toLowerCase();
+    const sort = $('#sort').value;
+    const list = products.filter((p) =>
+        (activeCategory === 'all' || p.category === activeCategory) &&
+        `${p.name} ${p.description || ''} ${label(p.category)}`.toLowerCase().includes(term));
+    if (sort === 'low') list.sort((a, b) => a.price - b.price);
+    if (sort === 'high') list.sort((a, b) => b.price - a.price);
+
+    $('#result-count').textContent = `${list.length} ${list.length === 1 ? 'piece' : 'pieces'}`;
+    grid.innerHTML = list.length
+        ? list.map(productCard).join('')
+        : `<div class="empty"><p>Nothing matches that yet.</p>
+            <a class="btn" href="${esc(whatsappLink('Hello GK Fashion Jewellery, I am looking for something specific.'))}" target="_blank" rel="noopener">Ask us on WhatsApp</a></div>`;
+
+    document.querySelectorAll('.chip').forEach((chip) =>
+        chip.setAttribute('aria-pressed', String(chip.dataset.category === activeCategory)));
+}
+
+function renderChips() {
+    const chips = $('#chips');
+    if (!chips) return;
+    const available = Object.keys(CATEGORY_LABELS).filter((c) => products.some((p) => p.category === c));
+    chips.innerHTML = ['all', ...available].map((c) =>
+        `<button type="button" class="chip" data-category="${esc(c)}">${c === 'all' ? 'All' : esc(label(c))}</button>`).join('');
+}
+
+/* Home page */
+function renderHome() {
+    const latest = $('#latest');
+    if (!latest) return;
+    latest.innerHTML = products.slice(0, 4).map(productCard).join('');
+
+    const hero = products.find((p) => p.category === 'Necklace with Earrings') || products[0];
+    if (hero) {
+        const img = $('#hero-image');
+        img.src = hero.image;
+        img.alt = hero.name;
     }
 
-    // Final sync check before checkout
-    await fetchProducts(true);
-    if (cart.length === 0) return; // Cart became empty after sync
-
-    const phoneNumber = "9487724818";
-    let message = "Hello GK Fashion Jewellery, I'd like to request a quote for the following items:\n\n";
-    let total = 0;
-
-    cart.forEach(item => {
-        message += `*${item.name}* (Qty: ${item.quantity}) - ₹${item.price * item.quantity}\n`;
-        total += item.price * item.quantity;
-    });
-
-    message += `\n*Total Estimate:* ₹${total}\n\nPlease let me know about availability and shipping.`;
-    window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`, '_blank');
+    $('#category-grid').innerHTML = Object.keys(CATEGORY_LABELS)
+        .map((category) => ({ category, items: products.filter((p) => p.category === category) }))
+        .filter(({ items }) => items.length)
+        .map(({ category, items }) => `
+            <a class="tile" href="/new-arrivals?category=${encodeURIComponent(category)}">
+                <img src="${esc(items[0].image)}" alt="" loading="lazy">
+                <h3>${esc(label(category))}</h3>
+                <p>${items.length} ${items.length === 1 ? 'piece' : 'pieces'}</p>
+            </a>`).join('');
 }
 
-async function fetchProducts(quiet = false) {
-    const container = document.getElementById('product-container');
-    if (!container) return;
-
+async function loadProducts() {
+    const targets = [$('#product-container'), $('#latest')].filter(Boolean);
     try {
-        if (quiet && allProducts.length > 0) return; // Only syncing, don't re-render if we have cache
-
-        const now = Date.now();
-        if (!quiet && allProducts.length > 0 && (now - lastFetchTime < CACHE_DURATION)) {
-            renderProducts(allProducts);
-            return;
-        }
-
-        const response = await fetch(`${API_BASE}/products`);
-        const products = await response.json();
-        allProducts = products;
-        lastFetchTime = Date.now();
-
-        updateCategoryFilter(products);
-        syncCart(products);
-
-        if (quiet) return;
-
-        // Clear skeletons
-        container.innerHTML = '';
-        renderProducts(products);
+        const response = await fetch('/products');
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        products = await response.json();
     } catch (err) {
         console.error('Failed to fetch products:', err);
-        container.innerHTML = '<p>Unable to load products. Please refresh the page.</p>';
-    }
-}
-
-// Called by static category cards in the Collections section
-function filterByCategory(categoryValue) {
-    const filter = document.getElementById('category-filter');
-    if (filter) {
-        filter.value = categoryValue;
-        filterProducts();
-    } else {
-        // On the home page (no filter element), redirect to the new-arrivals page
-        window.location.href = `new-arrivals?category=${encodeURIComponent(categoryValue)}`;
-    }
-}
-
-function filterProducts() {
-    const searchTerm = document.getElementById('product-search').value.toLowerCase();
-    const category = document.getElementById('category-filter').value;
-    const container = document.getElementById('product-container');
-
-    if (!container) return;
-
-    const filtered = allProducts.filter(p => {
-        const matchesSearch = p.name.toLowerCase().includes(searchTerm) ||
-            (p.description && p.description.toLowerCase().includes(searchTerm));
-        const matchesCategory = category === 'all' || p.category === category;
-        return matchesSearch && matchesCategory;
-    });
-
-    renderProducts(filtered);
-}
-
-function updateCategoryFilter(products) {
-    const filter = document.getElementById('category-filter');
-    if (!filter) return;
-
-    const currentSelection = filter.value;
-
-    // All known categories (must match admin panel options)
-    const knownCategories = Object.keys(CATEGORY_LABELS);
-
-    // Merge known categories with any from products (in case new ones are added later)
-    const productCategories = products.map(p => p.category);
-    const allCategories = ['all', ...new Set([...knownCategories, ...productCategories])];
-
-    filter.innerHTML = allCategories.map(cat => `
-        <option value="${cat}" ${cat === currentSelection ? 'selected' : ''}>
-            ${cat === 'all' ? 'All Categories' : getCategoryLabel(cat)}
-        </option>
-    `).join('');
-}
-
-function renderProducts(products) {
-    const container = document.getElementById('product-container');
-    if (!container) return;
-
-    if (products.length === 0) {
-        container.innerHTML = '<p>No products found matching your criteria.</p>';
+        targets.forEach((el) => {
+            el.innerHTML = `<div class="empty"><p>We couldn't load the collection.</p>
+                <button type="button" class="btn" data-retry>Try again</button></div>`;
+        });
         return;
     }
+    syncCart();
+    renderChips();
+    renderShop();
+    renderHome();
+}
 
-    container.innerHTML = '';
+/* ---------- Shell ---------- */
 
-    // Clear existing product structured data
-    const oldScripts = document.querySelectorAll('script[data-type="product-ld"]');
-    oldScripts.forEach(s => s.remove());
+function toast(message) {
+    const container = $('#toast-container');
+    if (!container) return;
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+}
 
-    products.forEach((p, index) => {
-        const card = document.createElement('div');
-        card.className = 'product-card';
-        const imgSrc = p.image.startsWith('http') ? p.image : `${API_BASE}${p.image}`;
-        
-        // Priority loading for top products
-        const priorityAttr = index < 3 ? 'fetchpriority="high"' : '';
-        const loadingAttr = index < 3 ? 'eager' : 'lazy';
-
-        // Dynamic Structured Data for each product
-        const productLD = {
-            "@context": "https://schema.org/",
-            "@type": "Product",
-            "name": p.name,
-            "image": imgSrc,
-            "description": p.description || `${p.name} - Premium ${getCategoryLabel(p.category)} from GK Fashion Jewellery. Fast shipping to Kerala and across India.`,
-            "brand": {
-                "@type": "Brand",
-                "name": "GK Fashion Jewellery"
-            },
-            "offers": {
-                "@type": "Offer",
-                "url": window.location.href,
-                "priceCurrency": "INR",
-                "price": p.price,
-                "availability": "https://schema.org/InStock",
-                "itemCondition": "https://schema.org/NewCondition"
-            },
-            "category": getCategoryLabel(p.category)
-        };
-        const ldScript = document.createElement('script');
-        ldScript.type = "application/ld+json";
-        ldScript.setAttribute('data-type', 'product-ld');
-        ldScript.text = JSON.stringify(productLD);
-        document.head.appendChild(ldScript);
-
-        card.innerHTML = `
-            <img src="${imgSrc}" alt="${p.name} - ${getCategoryLabel(p.category)} | GK Fashion Jewellery Coimbatore" loading="${loadingAttr}" ${priorityAttr}>
-            <div class="product-details">
-                <span class="product-category">${getCategoryLabel(p.category)}</span>
-                <h3>${p.name}</h3>
-                <p class="product-price">₹${Number(p.price).toLocaleString('en-IN')}</p>
-                ${p.description ? `<p class="product-description">${p.description}</p>` : ''}
-                
-                <div class="product-actions">
-                    <button class="btn-cart" onclick="addToCart('${p.id}', '${p.name}', '${p.price}', '${p.image}')">Add to Cart</button>
-                    <button class="btn-quote" onclick="addToCart('${p.id}', '${p.name}', '${p.price}', '${p.image}'); toggleCart();"><i class="fas fa-shopping-bag"></i> Buy Now</button>
-                </div>
+function mountOverlays() {
+    document.body.insertAdjacentHTML('beforeend', `
+        <dialog id="cart-drawer" aria-label="Your bag">
+            <div class="drawer-head">
+                <h2>Your bag</h2>
+                <button type="button" class="close" data-close aria-label="Close">×</button>
             </div>
-        `;
-
-        const img = card.querySelector('img');
-        img.onerror = function () {
-            this.src = 'https://via.placeholder.com/300x300?text=Image+Not+Found';
-            this.parentElement.classList.add('image-error');
-        };
-
-        container.appendChild(card);
-    });
+            <div id="cart-items" class="drawer-body"></div>
+            <div id="cart-footer" class="drawer-foot">
+                <div class="total"><span>Total</span><strong id="cart-total"></strong></div>
+                <p class="note">Shipping extra, if any. You pay only after we confirm on WhatsApp.</p>
+                <button type="button" class="btn btn-whatsapp" data-checkout>Order on WhatsApp</button>
+            </div>
+        </dialog>
+        <dialog id="product-view"></dialog>
+        <div id="toast-container" role="status"></div>`);
 }
 
-// Custom Animated Cursor
-function initCustomCursor() {
-    const cursor = document.querySelector('.cursor');
-    const follower = document.querySelector('.cursor-follower');
+document.addEventListener('click', (e) => {
+    // A click on the backdrop lands on the dialog element itself
+    if (e.target.tagName === 'DIALOG') return e.target.close();
 
-    if (!cursor || !follower) return;
+    const el = e.target.closest('button, a');
+    if (!el) return;
+    const { dataset } = el;
 
-    let posX = 0, posY = 0;
-    let mouseX = 0, mouseY = 0;
-
-    if (window.matchMedia("(pointer: fine)").matches) {
-        document.addEventListener("mousemove", (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-            cursor.style.setProperty('--cursor-x', `${mouseX}px`);
-            cursor.style.setProperty('--cursor-y', `${mouseY}px`);
-        });
-
-        function animateFollower() {
-            posX += (mouseX - posX) / 9;
-            posY += (mouseY - posY) / 9;
-            follower.style.setProperty('--follower-x', `${posX}px`);
-            follower.style.setProperty('--follower-y', `${posY}px`);
-            requestAnimationFrame(animateFollower);
+    if (dataset.close !== undefined) el.closest('dialog').close();
+    else if (dataset.view) openProduct(dataset.view);
+    else if (dataset.add) {
+        const view = el.closest('#product-view');
+        addToCart(dataset.add);
+        if (view) {
+            view.close();
+            $('#cart-drawer').showModal();
         }
-        animateFollower();
-
-        // Mouse hover effects - use event delegation
-        document.addEventListener('mouseover', (e) => {
-            const target = e.target.closest('a, button, .cart-icon, .category-card, .product-card, .hamburger, .btn-cart, .btn-quote');
-            if (target) {
-                cursor.classList.add('active');
-                follower.classList.add('active');
-            }
-        });
-
-        document.addEventListener('mouseout', (e) => {
-            const target = e.target.closest('a, button, .cart-icon, .category-card, .product-card, .hamburger, .btn-cart, .btn-quote');
-            if (target) {
-                cursor.classList.remove('active');
-                follower.classList.remove('active');
-            }
-        });
-    } else {
-        cursor.style.display = 'none';
-        follower.style.display = 'none';
-    }
-}
-
-// Global initialization
-window.addEventListener('DOMContentLoaded', async () => {
-    updateCartCount();
-    initCustomCursor();
-
-    // Only fetch and render products on pages that have the product container
-    const productContainer = document.getElementById('product-container');
-    if (productContainer) {
-        await fetchProducts();
-
-        // Apply category filter from URL parameter (e.g. ?category=Necklace)
-        const urlParams = new URLSearchParams(window.location.search);
-        const categoryParam = urlParams.get('category');
-        if (categoryParam) {
-            const filter = document.getElementById('category-filter');
-            if (filter) {
-                filter.value = categoryParam;
-                filterProducts();
-            }
-        }
+    } else if (dataset.qty) changeQuantity(dataset.id, Number(dataset.qty));
+    else if (dataset.category) {
+        activeCategory = dataset.category;
+        renderShop();
+    } else if (dataset.checkout !== undefined) checkout();
+    else if (dataset.retry !== undefined) loadProducts();
+    else if (el.id === 'cart-button') $('#cart-drawer').showModal();
+    else if (el.id === 'menu-button') {
+        const open = $('#nav-menu').classList.toggle('open');
+        el.setAttribute('aria-expanded', String(open));
+    } else if (el.closest('#nav-menu')) {
+        $('#nav-menu').classList.remove('open');
+        $('#menu-button').setAttribute('aria-expanded', 'false');
     }
 });
+
+mountOverlays();
+saveCart();
+
+const params = new URLSearchParams(location.search);
+activeCategory = params.get('category') || 'all';
+if ($('#product-search')) {
+    $('#product-search').value = params.get('q') || '';
+    $('#product-search').addEventListener('input', renderShop);
+    $('#sort').addEventListener('change', renderShop);
+}
+loadProducts();

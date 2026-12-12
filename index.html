@@ -30,32 +30,13 @@
         content="Buy premium artificial jewellery online. Necklaces, earrings, bangles, bridal sets & more. Fast shipping across India.">
     <meta property="twitter:image" content="https://gk-fashion-jewellery.vercel.app/logo.png">
 
-    <link rel="icon" type="image/png" sizes="32x32" href="logo.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="logo.png">
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#C9A84C">
-    <link rel="stylesheet" href="style.css">
-
-    <!-- Preconnect for faster resource loading -->
+    <link rel="icon" type="image/png" href="/logo.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#5c1a2b">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
-
-    <!-- Preload Critical Assets -->
-    <link rel="preload" href="style.css" as="style">
-    <link rel="preload" href="main.js" as="script">
-    <link rel="preload" href="logo.png" as="image">
-    
-    <!-- Preload LCP Image -->
-    <link rel="preload" as="image"
-        href="https://images.unsplash.com/photo-1598560917505-59a3ad559071?auto=format&fit=crop&w=1920&q=80" fetchpriority="high">
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@300;400;600&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
-    <!-- Structured Data (JSON-LD) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=2">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -104,8 +85,6 @@
       }
     }
     </script>
-
-    <!-- WebSite Schema -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -120,8 +99,6 @@
       }
     }
     </script>
-
-    <!-- Collections ItemList Schema -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -143,248 +120,103 @@
 </head>
 
 <body>
-
-    <div class="cursor"></div>
-    <div class="cursor-follower"></div>
-
-    <header>
-        <nav class="container" aria-label="Main navigation">
-            <a href="#home" class="logo">
-                <img src="logo.png" alt="GK Logo" class="logo-img">
-                GK FASHION JEWELLERY
+    <p class="topbar">Delivering across Kerala and all of India · Order on WhatsApp</p>
+    <header class="site-header">
+        <nav class="wrap" aria-label="Main navigation">
+            <button type="button" id="menu-button" class="icon-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+            <a href="/" class="logo">
+                <img src="/logo.png" alt="">
+                <span>GK Fashion<small>Jewellery</small></span>
             </a>
             <ul class="nav-links" id="nav-menu">
-                <li><a href="#categories" onclick="toggleMenu()">Collections</a></li>
-                <li><a href="new-arrivals" onclick="toggleMenu()">New Arrivals</a></li>
-                <li><a href="#why-us" onclick="toggleMenu()">Why Us</a></li>
-                <li><a href="#contact" onclick="toggleMenu()">Contact</a></li>
+                <li><a href="/new-arrivals">Shop all</a></li>
+                <li><a href="/#categories">Collections</a></li>
+                <li><a href="/#how-to-order">How to order</a></li>
+                <li><a href="#contact">Contact</a></li>
             </ul>
-            <div class="header-actions">
-                <div class="cart-icon" onclick="toggleCart()" aria-label="View Shopping Cart" role="button" tabindex="0">
-                    <i class="fas fa-shopping-cart"></i>
-                    <span id="cart-count">0</span>
-                </div>
-                <div class="hamburger" onclick="toggleMenu()" aria-label="Toggle navigation menu" role="button"
-                    tabindex="0">
-                    <i class="fas fa-bars"></i>
-                </div>
-            </div>
+            <button type="button" id="cart-button" class="icon-btn" aria-label="Open your bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><span id="cart-count" hidden>0</span></button>
         </nav>
     </header>
 
-    <!-- Cart Modal -->
-    <div id="cart-modal">
-        <div class="cart-header">
-            <h3>Your Shopping Cart</h3>
-            <button onclick="toggleCart()"
-                style="background:none; border:none; font-size:24px; cursor:pointer;">&times;</button>
-        </div>
-        <div id="cart-items-container" class="cart-items">
-            <!-- Cart items injected here -->
-        </div>
-        <div class="cart-footer">
-            <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-weight:600;">
-                <span>Total:</span>
-                <span id="cart-total">₹0</span>
+    <main>
+        <section class="wrap hero">
+            <div>
+                <p class="eyebrow">Coimbatore · Shipped across India</p>
+                <h1>Elegant artificial jewellery <em>for every occasion</em></h1>
+                <p class="lead">Necklace sets, earrings, bangles and bridal pieces with a fine gold finish, at prices you can wear often.</p>
+                <div class="actions">
+                    <a href="/new-arrivals" class="btn">Shop the collection</a>
+                    <a href="https://wa.me/919487724818" class="btn btn-outline" target="_blank" rel="noopener">Chat on WhatsApp</a>
+                </div>
             </div>
-            <div class="shipping-note">+ shipping if any</div>
-            <button class="btn-checkout" onclick="checkoutWhatsApp()">Request Quote on WhatsApp</button>
-            <button class="btn-continue" onclick="toggleCart()">Continue Shopping</button>
-        </div>
-    </div>
+            <div class="arch"><img id="hero-image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" alt="" fetchpriority="high"></div>
+        </section>
 
-    <section id="home" class="hero" aria-label="Welcome to GK Fashion Jewellery">
-        <div class="hero-content">
-            <h1>Elegant Artificial Jewellery<br>for Every Occasion</h1>
-            <p>Premium Necklaces, Earrings, Bangles & Bridal Sets | Shipped Across Kerala & Nationwide</p>
-            <a href="new-arrivals" class="btn" title="Explore our latest collections with shipping across Kerala">Shop
-                New Arrivals</a>
-        </div>
-    </section>
+        <section class="wrap section" id="categories">
+            <div class="section-head"><h2>Shop by collection</h2></div>
+            <div class="category-grid" id="category-grid"></div>
+        </section>
 
-    <section id="categories" class="categories container">
-        <h2 class="section-title">Our Jewellery Collections</h2>
-        <div class="category-grid">
-            <a href="new-arrivals?category=Necklace" class="category-card" title="Shop Necklace Jewellery Online">
-                <img src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=600&q=80"
-                    alt="Necklace Jewellery - Buy Artificial Necklaces Online at GK Fashion Jewellery" loading="lazy">
-                <div class="category-info">
-                    <h3>Necklace Jewellery</h3>
-                    <p>Elegant artificial necklaces for weddings, parties & daily wear.</p>
-                </div>
-            </a>
-            <a href="new-arrivals?category=Earrings" class="category-card" title="Shop Earrings Collection Online">
-                <img src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=600&q=80"
-                    alt="Earrings Collection - Buy Fashion Earrings Online at GK Fashion Jewellery" loading="lazy">
-                <div class="category-info">
-                    <h3>Earrings Collection</h3>
-                    <p>Studs, jhumkas, and drops in stunning designs.</p>
-                </div>
-            </a>
-            <a href="new-arrivals?category=Ring" class="category-card" title="Shop Rings & Finger Rings Online">
-                <img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=600&q=80"
-                    alt="Rings & Finger Rings - Buy Artificial Rings Online at GK Fashion Jewellery" loading="lazy">
-                <div class="category-info">
-                    <h3>Rings & Finger Rings</h3>
-                    <p>Statement rings and elegant finger rings for every occasion.</p>
-                </div>
-            </a>
-            <a href="new-arrivals?category=Bangle" class="category-card" title="Shop Bangles & Bracelets Online">
-                <img src="https://images.unsplash.com/photo-1573408301185-9146fe634ad0?auto=format&fit=crop&w=600&q=80"
-                    alt="Bangles & Bracelets - Buy Artificial Bangles Online at GK Fashion Jewellery" loading="lazy">
-                <div class="category-info">
-                    <h3>Bangles & Bracelets</h3>
-                    <p>Traditional and modern bangles crafted to perfection.</p>
-                </div>
-            </a>
-            <a href="new-arrivals?category=Bridal+Collection" class="category-card" title="Shop Bridal Jewellery Collection">
-                <img src="https://images.unsplash.com/photo-1596944924616-7b38e7cfac36?auto=format&fit=crop&w=600&q=80"
-                    alt="Bridal Jewellery Collection - Buy Bridal Sets Online at GK Fashion Jewellery" loading="lazy">
-                <div class="category-info">
-                    <h3>Bridal Jewellery Collection</h3>
-                    <p>Royal bridal sets designed for your most special day.</p>
-                </div>
-            </a>
-            <a href="new-arrivals?category=Pendant+with+Earrings" class="category-card" title="Shop Pendant with Earrings Sets">
-                <img src="https://images.unsplash.com/photo-1735810918708-58b0935224eb?q=80&w=2070&auto=format&fit=crop"
-                    alt="Pendant with Earrings Set - Buy Matching Jewellery Sets Online at GK Fashion Jewellery"
-                    loading="lazy">
-                <div class="category-info">
-                    <h3>Pendant with Earrings Set</h3>
-                    <p>Perfectly matched pendant and earrings combinations.</p>
-                </div>
-            </a>
-            <a href="new-arrivals?category=Necklace+with+Earrings" class="category-card" title="Shop Necklace & Earrings Sets">
-                <img src="https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?auto=format&fit=crop&w=600&q=80"
-                    alt="Necklace & Earrings Set - Buy Complete Jewellery Sets Online at GK Fashion Jewellery"
-                    loading="lazy">
-                <div class="category-info">
-                    <h3>Necklace & Earrings Set</h3>
-                    <p>Complete necklace and earrings sets for a coordinated look.</p>
-                </div>
-            </a>
-        </div>
-    </section>
+        <section class="wrap section">
+            <div class="section-head">
+                <h2>New arrivals</h2>
+                <a class="link" href="/new-arrivals">View all</a>
+            </div>
+            <div class="product-grid" id="latest">
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+            </div>
+        </section>
 
-    <!-- Main Application Logic -->
-    <script src="main.js" defer></script>
+        <section class="band section" id="how-to-order">
+            <div class="wrap">
+                <h2>How to order</h2>
+                <ol class="steps">
+                    <li><h3>Pick your pieces</h3><p>Browse the collection and add what you love to your bag.</p></li>
+                    <li><h3>Send on WhatsApp</h3><p>One tap sends us your list with the total.</p></li>
+                    <li><h3>Receive at home</h3><p>We confirm stock and shipping, then deliver across Kerala and India.</p></li>
+                </ol>
+            </div>
+        </section>
 
+        <section class="wrap section">
+            <div class="section-head"><h2>From our customers</h2></div>
+            <div class="reviews" tabindex="0">
+                <figure><blockquote>“The necklace I bought is stunning! Excellent quality and super fast delivery to Palakkad.”</blockquote><figcaption>Anjali Nair · Palakkad, Kerala</figcaption></figure>
+                <figure><blockquote>“Absolutely love the quality! I'm from Coimbatore and it's so rare to find such beautiful artificial designs locally. The gold finish is perfect.”</blockquote><figcaption>Ananya K. · Coimbatore, Tamil Nadu</figcaption></figure>
+                <figure><blockquote>“Beautiful collection of earrings. My wife loved the design. Highly recommended for Kochiites.”</blockquote><figcaption>Rahul Krishnan · Kochi, Kerala</figcaption></figure>
+                <figure><blockquote>“Elegant bangles at an affordable price. Great customer service too. Will shop again from Malappuram!”</blockquote><figcaption>Sneha Das · Malappuram, Kerala</figcaption></figure>
+                <figure><blockquote>“Bought a traditional set for my sister's wedding. It looked royal and very premium. Thrissur folks, check them out!”</blockquote><figcaption>Faisal Ibrahim · Thrissur, Kerala</figcaption></figure>
+            </div>
+        </section>
+    </main>
 
-
-    <!-- Custom Alert Components -->
-    <div id="toast-container"></div>
-
-    <section id="testimonials" class="testimonials container">
-        <h2 class="section-title">Customer Reviews</h2>
-        <div class="testimonial-grid">
-            <div class="testimonial-card">
-                <i class="fas fa-quote-left"></i>
-                <p>The necklace I bought is stunning! Excellent quality and super fast delivery to Palakkad.</p>
-                <div class="stars">
-                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
-                        class="fas fa-star"></i><i class="fas fa-star"></i>
+    <footer class="site-footer" id="contact">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div>
+                    <h2>GK Fashion Jewellery</h2>
+                    <p>Artificial jewellery for weddings, festivals and every day.</p>
                 </div>
-                <h4>Anjali Nair</h4>
-                <span>Palakkad, Kerala</span>
-            </div>
-            <div class="testimonial-card">
-                <i class="fas fa-quote-left"></i>
-                <p>Absolutely love the quality! I'm from Coimbatore and it's so rare to find such beautiful artificial designs locally. The gold finish is perfect.</p>
-                <div class="stars">
-                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
-                        class="fas fa-star"></i><i class="fas fa-star"></i>
+                <div>
+                    <h3>Contact us</h3>
+                    <p><a href="tel:+919487724818">+91 94877 24818</a></p>
+                    <p><a href="mailto:akx_vishnu@pm.me">akx_vishnu@pm.me</a></p>
+                    <p>Coimbatore, Tamil Nadu</p>
                 </div>
-                <h4>Ananya K.</h4>
-                <span>Coimbatore, Tamil Nadu</span>
-            </div>
-            <div class="testimonial-card">
-                <i class="fas fa-quote-left"></i>
-                <p>Beautiful collection of earrings. My wife loved the design. Highly recommended for Kochiites.</p>
-                <div class="stars">
-                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
-                        class="fas fa-star"></i><i class="fas fa-star"></i>
-                </div>
-                <h4>Rahul Krishnan</h4>
-                <span>Kochi, Kerala</span>
-            </div>
-            <div class="testimonial-card">
-                <i class="fas fa-quote-left"></i>
-                <p>Elegant bangles at an affordable price. Great customer service too. Will shop again from Malappuram!
-                </p>
-                <div class="stars">
-                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
-                        class="fas fa-star"></i><i class="fas fa-star"></i>
-                </div>
-                <h4>Sneha Das</h4>
-                <span>Malappuram, Kerala</span>
-            </div>
-            <div class="testimonial-card">
-                <i class="fas fa-quote-left"></i>
-                <p>Bought a traditional set for my sister's wedding. It looked royal and very premium. Thrissur folks,
-                    check them out!</p>
-                <div class="stars">
-                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
-                        class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
-                </div>
-                <h4>Faisal Ibrahim</h4>
-                <span>Thrissur, Kerala</span>
-            </div>
-        </div>
-    </section>
-
-    <section id="why-us" class="why-us">
-        <div class="container">
-            <h2 class="section-title">Why Choose GK Fashion Jewellery?</h2>
-            <div class="features">
-                <div class="feature-item">
-                    <i class="fas fa-gem"></i>
-                    <h3>Premium Quality</h3>
-                    <p>Crafted with the finest materials to ensure a long-lasting shine and luxurious feel.</p>
-                </div>
-                <div class="feature-item">
-                    <i class="fas fa-tags"></i>
-                    <h3>Affordable Luxury</h3>
-                    <p>Experience the look of high-end jewellery without the hefty price tag.</p>
-                </div>
-                <div class="feature-item">
-                    <i class="fas fa-truck"></i>
-                    <h3>Kerala & Nationwide Delivery</h3>
-                    <p>Fast, secure, and reliable shipping to your doorstep, with special focus on Kochi, Palakkad,
-                        Thrissur, and all across Kerala.</p>
+                <div>
+                    <h3>Follow us</h3>
+                    <p><a href="https://wa.me/919487724818?text=Hi%2C%20I'm%20interested%20in%20your%20jewellery%20collections!" target="_blank" rel="noopener">WhatsApp</a></p>
+                    <p><a href="https://www.facebook.com/share/17zw6PUZGv/" target="_blank" rel="noopener">Facebook</a></p>
                 </div>
             </div>
-        </div>
-    </section>
-
-    <footer id="contact">
-        <div class="container footer-content">
-            <div class="footer-info">
-                <h3>GK FASHION JEWELLERY</h3>
-                <p>Redefining Elegance with Modern Artistry.</p>
-            </div>
-            <div class="footer-contact">
-                <h4>Contact Us</h4>
-                <p>Email: <a href="mailto:akx_vishnu@pm.me">akx_vishnu@pm.me</a></p>
-                <p>Phone: <a href="tel:+919487724818">+91 94877 24818</a></p>
-                <p>Location: Coimbatore, India</p>
-            </div>
-            <div class="footer-social">
-                <h4>Follow Us</h4>
-                <div class="social-icons">
-                    <a href="https://wa.me/919487724818?text=Hi%2C%20I'm%20interested%20in%20your%20jewellery%20collections!"
-                        target="_blank" aria-label="Contact us on WhatsApp">WhatsApp</a>
-                    <a href="https://www.facebook.com/share/17zw6PUZGv/" target="_blank"
-                        aria-label="Follow us on Facebook">Facebook</a>
-                    <a href="#" aria-label="Follow us on Instagram">Instagram</a>
-                </div>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2026 GK Fashion Jewellery. All Rights Reserved.</p>
+            <p class="copyright">&copy; 2026 GK Fashion Jewellery. All rights reserved.</p>
         </div>
     </footer>
 
-
+    <script src="/main.js?v=2" defer></script>
     <script defer src="/_vercel/insights/script.js"></script>
     <script defer src="/_vercel/speed-insights/script.js"></script>
 </body>

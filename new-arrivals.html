@@ -30,29 +30,13 @@
         content="Explore the latest arrivals at GK Fashion Jewellery. Browse premium artificial necklaces, earrings, bangles, bridal sets & more.">
     <meta property="twitter:image" content="https://gk-fashion-jewellery.vercel.app/logo.png">
 
-    <link rel="icon" type="image/png" sizes="32x32" href="logo.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="logo.png">
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#C9A84C">
-    <link rel="stylesheet" href="style.css">
-
-    <!-- Preconnect for faster resource loading -->
+    <link rel="icon" type="image/png" href="/logo.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#5c1a2b">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
-
-    <!-- Preload Critical Assets -->
-    <link rel="preload" href="style.css" as="style">
-    <link rel="preload" href="main.js" as="script">
-    <link rel="preload" href="logo.png" as="image">
-    <link rel="preload" href="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=1200&q=80" as="image" fetchpriority="high">
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@300;400;600&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
-    <!-- Structured Data (JSON-LD) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=2">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -87,117 +71,71 @@
 </head>
 
 <body>
-
-    <div class="cursor"></div>
-    <div class="cursor-follower"></div>
-
-    <header>
-        <nav class="container" aria-label="Main navigation">
-            <a href="index.html" class="logo">
-                <img src="logo.png" alt="GK Logo" class="logo-img">
-                GK FASHION JEWELLERY
+    <p class="topbar">Delivering across Kerala and all of India · Order on WhatsApp</p>
+    <header class="site-header">
+        <nav class="wrap" aria-label="Main navigation">
+            <button type="button" id="menu-button" class="icon-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+            <a href="/" class="logo">
+                <img src="/logo.png" alt="">
+                <span>GK Fashion<small>Jewellery</small></span>
             </a>
             <ul class="nav-links" id="nav-menu">
-                <li><a href="index.html#categories" onclick="toggleMenu()">Collections</a></li>
-                <li><a href="new-arrivals" onclick="toggleMenu()" class="active-link">New Arrivals</a></li>
-                <li><a href="index.html#why-us" onclick="toggleMenu()">Why Us</a></li>
-                <li><a href="index.html#contact" onclick="toggleMenu()">Contact</a></li>
+                <li><a href="/new-arrivals" aria-current="page">Shop all</a></li>
+                <li><a href="/#categories">Collections</a></li>
+                <li><a href="/#how-to-order">How to order</a></li>
+                <li><a href="#contact">Contact</a></li>
             </ul>
-            <div class="header-actions">
-                <div class="cart-icon" onclick="toggleCart()" aria-label="View Shopping Cart" role="button" tabindex="0">
-                    <i class="fas fa-shopping-cart"></i>
-                    <span id="cart-count">0</span>
-                </div>
-                <div class="hamburger" onclick="toggleMenu()" aria-label="Toggle navigation menu" role="button"
-                    tabindex="0">
-                    <i class="fas fa-bars"></i>
-                </div>
-            </div>
+            <button type="button" id="cart-button" class="icon-btn" aria-label="Open your bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><span id="cart-count" hidden>0</span></button>
         </nav>
     </header>
 
-    <!-- Cart Modal -->
-    <div id="cart-modal">
-        <div class="cart-header">
-            <h3>Your Shopping Cart</h3>
-            <button onclick="toggleCart()"
-                style="background:none; border:none; font-size:24px; cursor:pointer;">&times;</button>
+    <main class="wrap">
+        <div class="page-head">
+            <p class="eyebrow">The collection</p>
+            <h1>New arrivals</h1>
         </div>
-        <div id="cart-items-container" class="cart-items">
-            <!-- Cart items injected here -->
-        </div>
-        <div class="cart-footer">
-            <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-weight:600;">
-                <span>Total:</span>
-                <span id="cart-total">₹0</span>
-            </div>
-            <div class="shipping-note">+ shipping if any</div>
-            <button class="btn-checkout" onclick="checkoutWhatsApp()">Request Quote on WhatsApp</button>
-            <button class="btn-continue" onclick="toggleCart()">Continue Shopping</button>
-        </div>
-    </div>
-
-    <section class="hero-small">
-        <h1>New Arrivals</h1>
-    </section>
-
-    <section id="new-arrivals" class="uploaded-products container">
-
-        <div class="search-container">
-            <div class="search-box">
-                <i class="fas fa-search"></i>
-                <input type="text" id="product-search" placeholder="Search for jewellery..." oninput="filterProducts()">
-            </div>
-            <select id="category-filter" onchange="filterProducts()">
-                <option value="all">All Categories</option>
+        <div class="toolbar">
+            <input type="search" id="product-search" placeholder="Search necklaces, bangles…" aria-label="Search jewellery">
+            <select id="sort" aria-label="Sort by">
+                <option value="new">Newest first</option>
+                <option value="low">Price: low to high</option>
+                <option value="high">Price: high to low</option>
             </select>
         </div>
-
-        <div id="product-container" class="product-grid">
-            <!-- Skeleton Loaders -->
-            <div class="skeleton-card"></div>
-            <div class="skeleton-card"></div>
-            <div class="skeleton-card"></div>
-            <div class="skeleton-card"></div>
-            <div class="skeleton-card"></div>
-            <div class="skeleton-card"></div>
+        <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+        <p id="result-count" aria-live="polite"></p>
+        <div class="product-grid section" id="product-container" style="padding-top:0">
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
         </div>
-    </section>
+    </main>
 
-    <!-- Main Application Logic -->
-    <script src="main.js" defer></script>
-
-    <!-- Custom Alert Components -->
-    <div id="toast-container"></div>
-
-    <footer id="contact">
-        <div class="container footer-content">
-            <div class="footer-info">
-                <h3>GK FASHION JEWELLERY</h3>
-                <p>Redefining Elegance with Modern Artistry.</p>
-            </div>
-            <div class="footer-contact">
-                <h4>Contact Us</h4>
-                <p>Email: <a href="mailto:akx_vishnu@pm.me">akx_vishnu@pm.me</a></p>
-                <p>Phone: <a href="tel:+919487724818">+91 94877 24818</a></p>
-                <p>Location: Coimbatore, India</p>
-            </div>
-            <div class="footer-social">
-                <h4>Follow Us</h4>
-                <div class="social-icons">
-                    <a href="https://wa.me/919487724818?text=Hi%2C%20I'm%20interested%20in%20your%20jewellery%20collections!"
-                        target="_blank" aria-label="Contact us on WhatsApp">WhatsApp</a>
-                    <a href="https://www.facebook.com/share/17zw6PUZGv/" target="_blank"
-                        aria-label="Follow us on Facebook">Facebook</a>
-                    <a href="#" aria-label="Follow us on Instagram">Instagram</a>
+    <footer class="site-footer" id="contact">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div>
+                    <h2>GK Fashion Jewellery</h2>
+                    <p>Artificial jewellery for weddings, festivals and every day.</p>
+                </div>
+                <div>
+                    <h3>Contact us</h3>
+                    <p><a href="tel:+919487724818">+91 94877 24818</a></p>
+                    <p><a href="mailto:akx_vishnu@pm.me">akx_vishnu@pm.me</a></p>
+                    <p>Coimbatore, Tamil Nadu</p>
+                </div>
+                <div>
+                    <h3>Follow us</h3>
+                    <p><a href="https://wa.me/919487724818?text=Hi%2C%20I'm%20interested%20in%20your%20jewellery%20collections!" target="_blank" rel="noopener">WhatsApp</a></p>
+                    <p><a href="https://www.facebook.com/share/17zw6PUZGv/" target="_blank" rel="noopener">Facebook</a></p>
                 </div>
             </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2026 GK Fashion Jewellery. All Rights Reserved.</p>
+            <p class="copyright">&copy; 2026 GK Fashion Jewellery. All rights reserved.</p>
         </div>
     </footer>
 
+    <script src="/main.js?v=2" defer></script>
     <script defer src="/_vercel/insights/script.js"></script>
     <script defer src="/_vercel/speed-insights/script.js"></script>
 </body>
