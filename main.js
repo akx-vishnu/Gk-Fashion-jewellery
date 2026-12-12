@@ -123,7 +123,7 @@ function productCard(p, index) {
     return `
         <article class="card">
             <button type="button" class="card-media" data-view="${id}" aria-label="View ${esc(p.name)}">
-                <img src="${esc(p.image)}" alt="${esc(p.name)} - ${esc(label(p.category))}" loading="${index < 4 ? 'eager' : 'lazy'}">
+                <span><img src="${esc(p.image)}" alt="${esc(p.name)} - ${esc(label(p.category))}" loading="${index < 4 ? 'eager' : 'lazy'}"></span>
             </button>
             <h3><button type="button" data-view="${id}">${esc(p.name)}</button></h3>
             <p class="price">${rupees(p.price)}</p>
@@ -163,6 +163,7 @@ function renderShop() {
     if (sort === 'low') list.sort((a, b) => a.price - b.price);
     if (sort === 'high') list.sort((a, b) => b.price - a.price);
 
+    $('#page-title').textContent = activeCategory === 'all' ? 'New arrivals' : label(activeCategory);
     $('#result-count').textContent = `${list.length} ${list.length === 1 ? 'piece' : 'pieces'}`;
     grid.innerHTML = list.length
         ? list.map(productCard).join('')
@@ -280,6 +281,9 @@ document.addEventListener('click', (e) => {
     else if (dataset.category) {
         activeCategory = dataset.category;
         renderShop();
+        // Keep the results in view when filtering from further down the page
+        const collection = $('.collection');
+        if (collection && collection.getBoundingClientRect().top < 0) collection.scrollIntoView();
     } else if (dataset.checkout !== undefined) checkout();
     else if (dataset.retry !== undefined) loadProducts();
     else if (el.id === 'cart-button') $('#cart-drawer').showModal();

@@ -36,7 +36,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=3">
+    <link rel="stylesheet" href="/style.css?v=4">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -70,7 +70,7 @@
     </script>
 </head>
 
-<body>
+<body class="home shop">
     <header class="site-header">
         <nav class="wrap" aria-label="Main navigation">
             <button type="button" id="menu-button" class="icon-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -87,29 +87,48 @@
         </nav>
     </header>
 
-    <main class="wrap">
-        <div class="page-head">
-            <p class="eyebrow">The collection</p>
-            <h1>New arrivals</h1>
-        </div>
-        <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
-        <div class="toolbar">
-            <p id="result-count" aria-live="polite"></p>
-            <div class="toolbar-fields">
-                <input type="search" id="product-search" placeholder="Search" aria-label="Search jewellery">
-                <select id="sort" aria-label="Sort by">
-                    <option value="new">Newest first</option>
-                    <option value="low">Price: low to high</option>
-                    <option value="high">Price: high to low</option>
-                </select>
+    <main>
+        <section class="banner">
+            <img src="https://images.unsplash.com/photo-1758995116383-f51775896add?auto=format&fit=crop&q=80&w=1800" alt="" fetchpriority="high">
+            <div>
+                <p class="eyebrow">The collection</p>
+                <h1 id="page-title">New arrivals</h1>
+                <p id="page-lead">Every piece we have in store, newest first.</p>
+            </div>
+        </section>
+
+        <div class="filter-bar">
+            <div class="wrap">
+                <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
             </div>
         </div>
-        <div class="product-grid section" id="product-container" style="padding-top:0">
+
+        <div class="wrap collection">
+            <div class="toolbar">
+                <p id="result-count" aria-live="polite"></p>
+                <div class="toolbar-fields">
+                    <input type="search" id="product-search" placeholder="Search" aria-label="Search jewellery">
+                    <select id="sort" aria-label="Sort by">
+                        <option value="new">Newest first</option>
+                        <option value="low">Price: low to high</option>
+                        <option value="high">Price: high to low</option>
+                    </select>
+                </div>
+            </div>
+            <div class="product-grid" id="product-container">
                 <div class="skeleton"></div>
                 <div class="skeleton"></div>
                 <div class="skeleton"></div>
                 <div class="skeleton"></div>
+            </div>
         </div>
+
+        <section class="enquiry">
+            <p class="eyebrow">Looking for something else?</p>
+            <h2>Tell us what you have in mind</h2>
+            <p>Share a photo, a saree colour or your budget and we will suggest pieces.</p>
+            <a class="btn btn-light" href="https://wa.me/919487724818?text=Hello%2C%20I%20am%20looking%20for%20something%20specific." target="_blank" rel="noopener">Ask on WhatsApp</a>
+        </section>
     </main>
 
     <footer class="site-footer" id="contact">
@@ -139,7 +158,7 @@
         </div>
     </footer>
 
-    <script src="/main.js?v=3" defer></script>
+    <script src="/main.js?v=4" defer></script>
     <script defer src="/_vercel/insights/script.js"></script>
     <script defer src="/_vercel/speed-insights/script.js"></script>
 </body>
